@@ -892,3 +892,95 @@ async function createPanelHarness({
   hDl.cleanup()
   console.log('PASS: retryFailedShots, Generate live %, retryFailedDownloads, and canvas.downloadAllReady({skipDownloaded:true}) verified!')
 }
+
+// =============================================================================
+// 6. Pre-staged Canvas node protection: never overwrite with __PRE_STAGED_CANVAS_NODE__
+// =============================================================================
+{
+  let clearCalls=0
+  let writeCalls=[]
+  let selectAttempts=0
+  let quoteCalls=0
+  let submitPrompts=[]
+  let liveNodePrompt='【视频 4】参考图绑定：食堂反打镜头，时恪贞与高城隔桌对望。'
+  let readyAfterSubmit=false
+  const blankNode={
+    index:0,nodeId:'node_s04_guard',kind:'video',state:'blank',isBoardAsset:false,
+    title:'EP002-S04',ready:0,processing:0,failed:0,hasVideo:false,hasMedia:false
+  }
+
+  const hGuard=await createPanelHarness({
+    surface:'canvas',
+    pathname:'/ai-tool/ai-canvas/proj-guard',
+    pageImpl:(op,cfg,arg)=>{
+      if(op==='routeOk'||op==='ready') return true
+      if(op==='diagnose') return {routeOk:true,zeroCost:{ok:true}}
+      if(op==='listNodes') return {
+        total:1,mediaTotal:1,videoNodes:1,imageNodes:0,
+        readyCount:readyAfterSubmit?1:0,processingCount:0,blankCount:readyAfterSubmit?0:1,
+        failedCount:0,selectedNodeId:'node_s04_guard',
+        nodes:[{...blankNode,state:readyAfterSubmit?'ready':'blank',ready:readyAfterSubmit?1:0,hasVideo:readyAfterSubmit,hasMedia:readyAfterSubmit}]
+      }
+      if(op==='inspectForm') return {open:true,selectedNodeId:'node_s04_guard',zeroCost:{ok:true}}
+      if(op==='mediaInfo') return {surface:'canvas',mediaType:'video',items:[]}
+      if(op==='occupied'||op==='busy') return false
+      if(op==='draft') return liveNodePrompt
+      if(op==='write'){writeCalls.push(arg);liveNodePrompt=String(arg);return true}
+      if(op==='quote'){
+        quoteCalls++
+        if(quoteCalls<=2) throw Error('参考图仍在处理中，请稍候')
+        return true
+      }
+      if(op==='snapshot') return new Set()
+      if(op==='submit'){
+        submitPrompts.push(arg)
+        readyAfterSubmit=true
+        return {old:[],oldKeys:[],draft:null,clickedAt:Date.now(),nodeId:'node_s04_guard',oldReady:0,oldFailed:0,model:'Fast',refMode:'全能参考'}
+      }
+      if(op==='poll') return ['node_s04_guard:res_ok']
+      if(op==='nodeState') return {nodeId:'node_s04_guard',ready:readyAfterSubmit?1:0,processing:0,failed:0,error:false}
+      return true
+    }
+  })
+
+  hGuard.ctx.canvasPrepareNode=async()=>{throw Error('canvasPrepareNode must NEVER run for preStagedCanvasNode!')}
+  hGuard.ctx.canvasClearNodeMaterials=async()=>{clearCalls++;return true}
+  hGuard.ctx.canvasSelectNode=async(cfg,nid)=>{
+    selectAttempts++
+    // First auto-attempt throws a transient DOM error to trigger prepRetries + resetFill(j)
+    if(selectAttempts===2) throw Error('页面瞬时抖动：节点表单暂未展开')
+    cfg.targetNodeId=nid
+    return {ok:true,nodeId:nid,prompt:liveNodePrompt}
+  }
+
+  // Load blank canvas node via queueBlanks
+  const qRes=await hGuard.agentCall('canvas.queueBlanks',{mediaType:'video'})
+  assert.equal(qRes.ok,true)
+
+  // 1) mode='fill' ("仅填") on preStagedCanvasNode must NOT clear materials or write sentinel
+  const fillRes=await hGuard.agentCall('fill')
+  assert.equal(fillRes.ok,true)
+  assert.equal(clearCalls,0,'mode=fill on preStagedCanvasNode must NEVER call canvasClearNodeMaterials')
+  assert.deepEqual(writeCalls,[],'mode=fill on preStagedCanvasNode must NEVER write __PRE_STAGED_CANVAS_NODE__')
+
+  // 2) auto run hits transient error on attempt #1 (selectAttempts===2) -> prepRetries -> resetFill(j) -> retries cleanly!
+  await hGuard.agentCall('startAuto')
+  await hGuard.agentCall('waitForIdle',{timeoutMs:600000,pollMs:50})
+  assert.equal(clearCalls,0,'prepRetries resetFill on preStagedCanvasNode must NEVER clear materials!')
+  assert.deepEqual(writeCalls,[],'prepRetries resetFill on preStagedCanvasNode must NEVER write __PRE_STAGED_CANVAS_NODE__!')
+  assert.deepEqual(submitPrompts,['【视频 4】参考图绑定：食堂反打镜头，时恪贞与高城隔桌对望。'],'Must submit the real existing canvas prompt!')
+
+  // 3) Hard-block submission if a node ALREADY has __PRE_STAGED_CANVAS_NODE__ in its live draft!
+  readyAfterSubmit=false
+  submitPrompts=[]
+  liveNodePrompt='__PRE_STAGED_CANVAS_NODE__'
+  await hGuard.agentCall('canvas.queueBlanks',{name:'画布保护测试2',mediaType:'video'})
+  await hGuard.agentCall('startAuto')
+  await hGuard.agentCall('waitForIdle',{timeoutMs:600000,pollMs:50})
+  assert.deepEqual(submitPrompts,[],'Must HARD-BLOCK submitting any prompt containing __PRE_STAGED_CANVAS_NODE__!')
+  const guardSt=await hGuard.agentCall('status')
+  assert.match(String(guardSt.lastRunError||guardSt.statusText||hGuard.ids.get('status').textContent||''),/__PRE_STAGED_CANVAS_NODE__/,'Status must report sentinel block error')
+
+  hGuard.cleanup()
+  console.log('PASS: preStagedCanvasNode immune to fill/prepRetry resetFill wipe & hard-blocks __PRE_STAGED_CANVAS_NODE__ submission!')
+}

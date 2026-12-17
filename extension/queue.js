@@ -3801,7 +3801,16 @@ async function mountQueue(host){
     $('folder').value=''
     if(files.length) await importShots(files[0].webkitRelativePath.split('/')[0],()=>scanFiles(files),null,'user')
   }
+  const PRE_STAGED_CANVAS_SENTINEL='__PRE_STAGED_CANVAS_NODE__'
+  function isPreStagedCanvasJob(j){
+    return !!j&&(j.preStagedCanvasNode===true||j.source==='canvas-node'||String(j.prompt||'').trim()===PRE_STAGED_CANVAS_SENTINEL)
+  }
   function resetFill(j){
+    if(isPreStagedCanvasJob(j)){
+      Object.assign(j,{preStagedCanvasNode:true,written:true,filled:true,prepared:true,transferred:0,
+        readyAt:0,reviewImages:false,folded:false,effectivePrompt:null,mentionsBound:0,mentionDetails:null,plainAnchor:''})
+      return
+    }
     Object.assign(j,{written:false,filled:false,prepared:false,transferred:0,
       readyAt:0,reviewImages:false,folded:false,effectivePrompt:null,mentionsBound:0,mentionDetails:null,plainAnchor:''})
   }
@@ -4075,6 +4084,9 @@ async function mountQueue(host){
   async function writeShotPrompt(j,curSurface,curPreset,sleepFn){
     const waitStep=sleepFn||wait
     const rawPrompt=String(j.prompt||'')
+    if(isPreStagedCanvasJob(j)||rawPrompt.trim()===PRE_STAGED_CANVAS_SENTINEL){
+      throw Error((j?.name||'画布节点')+' 为画布预建节点，已阻止用内部占位词覆盖原有提示词')
+    }
     const wantRich=curPreset?.autoBindMentions!==false&&cfg.jimeng!==false&&
       ((j.files?.length||0)>0||!!j.keepExistingRefs)&&/[@＠]/.test(rawPrompt)
     j.mentionsBound=0
@@ -4631,8 +4643,19 @@ async function mountQueue(host){
         }
         if(mode==='send'&&!gesture) throw Error('缺少直接提交凭证')
         if(cfg.jimeng!==false&&j.files.length>12) throw Error(j.name+' 超过即梦 12 个参考素材上限')
-        if(mode==='fill') resetFill(j)
-        if(mode!=='send'&&!j.filled){
+        const preStagedSentinel='__PRE_STAGED_CANVAS_NODE__'
+        const preStaged=typeof isPreStagedCanvasJob==='function'
+          ?isPreStagedCanvasJob(j)
+          :(!!j&&(j.preStagedCanvasNode===true||j.source==='canvas-node'||String(j.prompt||'').trim()===preStagedSentinel))
+        if(preStaged){
+          j.preStagedCanvasNode=true
+          j.prepared=true
+          j.filled=true
+          j.written=true
+          if(!isCanvas) throw Error(j.name+' 为画布预建节点，只能在即梦画布页面执行')
+        }
+        if(mode==='fill'&&!preStaged) resetFill(j)
+        if(mode!=='send'&&!j.filled&&!preStaged){
           if(isCanvas){
             while(mode==='auto'&&isCanvasBusyNow()){
               extendWhileOccupied()
@@ -4876,6 +4899,33 @@ async function mountQueue(host){
           }
         }
         if(mode==='fill'){
+          if(preStaged){
+            cfg.targetNodeId=j.nodeId||null
+            const mType=shotMediaType||curPreset?.mediaType||'video'
+            if(j.nodeId&&typeof canvasSelectNode==='function'){
+              state('定位画布预建节点（保留原有提示词与参考图）')
+              await canvasSelectNode(cfg,j.nodeId,{mediaType:mType,titleHint:j.name},sleep)
+            }
+            if(cfg.jimeng!==false&&curPreset&&typeof ensureCanvasFormPreset==='function'&&typeof getCanvasVideoForm==='function'){
+              const openForm=getCanvasVideoForm(mType)||getCanvasVideoForm('video')||getCanvasVideoForm('image')
+              if(openForm){
+                const preSub=await ensureCanvasFormPreset(cfg,openForm,curPreset,{mediaType:mType,paidFillOnly:isPaidFill},sleep)
+                if(preSub?.changes?.length){
+                  recordLog('info','preset.auto-adjusted',{shot:j.name,changes:preSub.changes,stage:'fill',actor},true)
+                }
+              }
+            }
+            const liveDraft=call('draft')
+            if(!liveDraft||typeof liveDraft!=='string'||!liveDraft.trim()){
+              throw Error(j.name+' 节点提示词为空，请先通过 CLI 或画布填写')
+            }
+            if(liveDraft.includes(preStagedSentinel)){
+              throw Error(j.name+' 检测到异常占位词 __PRE_STAGED_CANVAS_NODE__，请先修复该节点')
+            }
+            j.effectivePrompt=liveDraft
+            state('画布预建节点已定位（保留原有提示词与参考图），未提交')
+            return
+          }
           const mentionNote=j.mentionsBound>0?('（已绑定 '+j.mentionsBound+' 个真实 @素材图'+(shotDuration?'，'+shotDuration:'')+'）'):(shotDuration?'（'+shotDuration+'）':'')
           const tailNote=isPaidFill?'，微调后直接点生成即可':'，未提交'
           if(isCanvas){
@@ -4919,10 +4969,13 @@ async function mountQueue(host){
               }
             }
           }
-          if(j.preStagedCanvasNode){
+          if(preStaged){
             const liveDraft=call('draft')
             if(!liveDraft||typeof liveDraft!=='string'||!liveDraft.trim()){
               throw Error(j.name+' 节点提示词为空，无法提交')
+            }
+            if(liveDraft.includes(preStagedSentinel)){
+              throw Error(j.name+' 检测到异常占位词 __PRE_STAGED_CANVAS_NODE__，已阻止提交')
             }
             j.effectivePrompt=liveDraft
           }
@@ -4934,6 +4987,9 @@ async function mountQueue(host){
         }
 
         const prompt=mode==='send'?call('draft'):(j.effectivePrompt||j.prompt)
+        if(String(prompt||'').includes(preStagedSentinel)){
+          throw Error((j.name||'画布节点')+' 检测到异常占位词 __PRE_STAGED_CANVAS_NODE__，已阻止提交')
+        }
         if(mode==='send'&&[...watching].some(item=>item.submittedPrompt===prompt))
           throw Error('这条提示词已提交，请等待结果')
         state('核对生成条件')
@@ -4946,10 +5002,10 @@ async function mountQueue(host){
             try{
               quoteReady=!!call('quote',prompt,gesture)
             }catch(qErr){
-              const recoverable=mode==='auto'&&quoteHealTries<8&&/输入栏已折叠|本次费用不是明确的 0 积分|未确认「0积分畅用」开启/.test(qErr.message)
+              const recoverable=mode==='auto'&&quoteHealTries<8&&/输入栏已折叠|本次费用不是明确的 0 积分|未确认「0积分畅用」开启|参考图仍在处理中/.test(qErr.message)
               if(!recoverable) throw qErr
               quoteHealTries++
-              state('正在等待 0 积分状态就绪（'+quoteHealTries+'/8）…')
+              state(/参考图仍在处理中/.test(qErr.message)?('参考素材加载中，等待就绪（'+quoteHealTries+'/8）…'):('正在等待 0 积分状态就绪（'+quoteHealTries+'/8）…'))
               if(!isCanvas&&typeof expandGenerateComposer==='function') await expandGenerateComposer(sleep)
               if(quoteHealTries===2&&curPreset?.autoZeroFix){
                 if(isCanvas&&typeof ensureCanvasFormPreset==='function'&&typeof getCanvasVideoForm==='function'){
@@ -4979,7 +5035,7 @@ async function mountQueue(host){
             try{
               secondQuote=!!call('quote',prompt,gesture)
             }catch(qErr2){
-              if(mode==='auto'&&quoteHealTries<8&&/输入栏已折叠|本次费用不是明确的 0 积分/.test(qErr2.message)){
+              if(mode==='auto'&&quoteHealTries<8&&/输入栏已折叠|本次费用不是明确的 0 积分|未确认「0积分畅用」开启|参考图仍在处理中/.test(qErr2.message)){
                 quoteHealTries++
                 if(!isCanvas&&typeof expandGenerateComposer==='function') await expandGenerateComposer(sleep)
                 await sleep(800)
@@ -5512,7 +5568,7 @@ async function mountQueue(host){
     }
   }
   function resetShotForRetry(j){
-    const keepPreStaged=surface==='canvas'&&!!j.preStagedCanvasNode&&!!j.nodeId
+    const keepPreStaged=surface==='canvas'&&isPreStagedCanvasJob(j)&&!!j.nodeId
     if(!keepPreStaged){
       resetFill(j)
       if(surface==='canvas'&&j.nodeId){
@@ -5657,7 +5713,7 @@ async function mountQueue(host){
               break
             }catch(jobErr){
               const errMsg=jobErr?.message||String(jobErr)
-              const fatal=/0\s*积分|目录授权已失效|重新选择|超过即梦 12 个|首尾帧模式最多支持|进度已在其他页面更新|存在未确认提交|目标网页已切换|画布页面已切换|工作区已切换|未找到画布左侧工具栏/.test(errMsg)
+              const fatal=/0\s*积分|目录授权已失效|重新选择|超过即梦 12 个|首尾帧模式最多支持|进度已在其他页面更新|存在未确认提交|目标网页已切换|画布页面已切换|工作区已切换|未找到画布左侧工具栏|内部占位词|__PRE_STAGED_CANVAS_NODE__|只能在即梦画布页面执行|节点提示词为空/.test(errMsg)
               if(!j.sent&&!stopped&&!fatal&&prepRetries<2){
                 prepRetries++
                 resetFill(j)
