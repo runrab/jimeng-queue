@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "镜队 · 即梦视频队列",
+  "version": "2.3.0",
+  "description": "支持生成页与画布首尾帧双模式、默认参数配置与提交前自动切换0积分搭配、生成后无水印自动下载、提交时间审计日志与实时热更新。",
+  "permissions": ["storage", "scripting", "downloads"],
+  "host_permissions": [
+    "https://jimeng.jianying.com/*",
+    "https://*.jimeng.com/*",
+    "https://*.jianying.com/*",
+    "https://*.dreamina.com/*",
+    "https://*.vlabvod.com/*",
+    "https://*.vlabstatic.com/*",
+    "https://*.byteimg.com/*",
+    "https://*.douyinvod.com/*",
+    "https://*.douyinpic.com/*",
+    "https://*.volccdn.com/*",
+    "https://*.snssdk.com/*",
+    "https://*.ibytedtos.com/*",
+    "https://*.bytetos.com/*",
+    "https://*.365yg.com/*",
+    "https://*.bytecdn.cn/*",
+    "https://*.zjcdn.com/*",
+    "https://*.toutiaovod.com/*",
+    "https://*.volces.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://jimeng.jianying.com/*"],
+      "js": ["guard.js", "preset.js", "canvas.js", "page.js", "folder.js", "progress.js", "audit.js", "queue.js"]
+    },
+    {
+      "matches": ["https://jimeng.jianying.com/*"],
+      "js": ["bridge.js"],
+      "world": "MAIN"
+    }
+  ],
+  "action": {"default_title": "展开或收起即梦队列"},
+  "background": {"service_worker": "worker.js"}
+}

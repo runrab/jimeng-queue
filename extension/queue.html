@@ -1,0 +1,292 @@
+<div id="dragOutToast" class="drag-out-toast" hidden></div>
+<main>
+  <header id="fold" role="button" tabindex="0" aria-expanded="true" aria-controls="body" title="展开或收起队列">
+    <span class="brand-cluster"><i></i><span class="brand-title">镜队</span></span>
+    <span id="count">0 / 0</span>
+    <b aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none"><path d="M2.75 7.5 6 4.25 9.25 7.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
+  </header>
+  <div id="body">
+    <div id="status" role="status">选择分集目录或单个镜头文件夹</div>
+    <section id="presetSection" class="panel-card">
+      <div id="presetToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="presetDrawer" title="展开默认参数配置与 0 积分自动搭配（生成页与画布通用）">
+        <span id="surfaceBadge" class="surface-badge">生成页</span>
+        <span id="presetSummary">0积分自动✓ · 视频 · 智能参考</span>
+        <em id="presetArrow" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11" fill="none"><path d="M2.75 4.5 6 7.75 9.25 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg></em>
+      </div>
+      <div id="presetDrawer" hidden>
+        <div class="preset-checks">
+          <label class="preset-check" title="开启后，每次填写或提交前自动检查输入框下方按钮：若不是 0 积分搭配，自动切到视频/图片模式、免积分模型、720P、1个，并自动勾选「0积分畅用」">
+            <input type="checkbox" id="optAutoZero" checked>
+            <span>提交前自动切换为 0 积分搭配并勾选畅用</span>
+          </label>
+          <label class="preset-check" title="开启后，填写提示词时自动把 @文件名.png、@文件名、@图片1/@图1、@角色编号 等转为即梦真实的 @素材图 引用标签">
+            <input type="checkbox" id="optAutoBindMentions" checked>
+            <span>提示词中的 @ 自动转为实际素材图引用</span>
+          </label>
+          <label class="preset-check" title="小号消耗积分场景：开启后，「一键填写」会跳过 0 积分校验且不强行切换模型/720P，方便上传素材与自动 @ 后微调手动点生成（一键提交与自动队列仍受 0 积分保护）">
+            <input type="checkbox" id="optAllowPaidFill">
+            <span>小号积分仅填写（不拦一键填写，不自动扣费提交）</span>
+          </label>
+        </div>
+        <div class="preset-grid">
+          <label class="preset-field"><span>创作类型</span>
+            <select id="optMediaType" aria-label="默认创作类型">
+              <option value="video">视频模式</option>
+              <option value="image">图片模式</option>
+            </select>
+          </label>
+          <label class="preset-field"><span>参考模式</span>
+            <select id="optRefMode" aria-label="默认参考模式">
+              <option value="auto">智能(1-2图首尾帧)</option>
+              <option value="first_last">首尾帧(画布1-2图)</option>
+              <option value="omni">全能参考(多图保序)</option>
+              <option value="keep">保持页面当前</option>
+            </select>
+          </label>
+          <label class="preset-field"><span>模型策略</span>
+            <select id="optFreeModel" aria-label="默认模型策略">
+              <option value="auto_free">非0积分自动切 Fast</option>
+              <option value="fast">锁定 Seedance 2.0 Fast</option>
+              <option value="mini">锁定 Seedance 2.0 mini</option>
+              <option value="keep">保持页面当前</option>
+            </select>
+          </label>
+          <label class="preset-field"><span>画面比例</span>
+            <select id="optRatio" aria-label="默认画面比例">
+              <option value="keep">保持页面当前</option>
+              <option value="16:9">16:9 横屏</option>
+              <option value="9:16">9:16 竖屏</option>
+              <option value="4:3">4:3</option>
+              <option value="3:4">3:4</option>
+              <option value="1:1">1:1 方图</option>
+              <option value="21:9">21:9 电影</option>
+            </select>
+          </label>
+          <label class="preset-field"><span>分辨率</span>
+            <select id="optResolution" aria-label="默认分辨率">
+              <option value="auto_free">自动切 720P (仅720P免积分)</option>
+              <option value="720P">锁定 720P (免积分)</option>
+              <option value="keep">保持页面当前</option>
+            </select>
+          </label>
+          <label class="preset-field"><span>视频时长</span>
+            <select id="optDuration" aria-label="默认视频时长">
+              <option value="keep">保持页面当前</option>
+              <option value="4s">4s</option>
+              <option value="5s">5s</option>
+              <option value="6s">6s</option>
+              <option value="7s">7s</option>
+              <option value="8s">8s</option>
+              <option value="10s">10s</option>
+              <option value="12s">12s</option>
+              <option value="15s">15s</option>
+            </select>
+          </label>
+          <label class="preset-field preset-field-wide" title="自动队列中某镜生成失败时的处理策略（合规/违规拦截不浪费重试，直接跳过继续下一镜；连续 3 镜失败自动熔断暂停）"><span>生成失败策略</span>
+            <select id="optOnGenFail" aria-label="生成失败处理策略">
+              <option value="retry_skip">失败自动重试1次，仍失败则跳过继续下一镜</option>
+              <option value="skip">标记失败并直接跳过继续下一镜</option>
+              <option value="stop">遇生成失败立即暂停队列</option>
+            </select>
+          </label>
+        </div>
+        <div class="preset-actions">
+          <span id="applyPresetBtn" role="button" tabindex="0" class="audit-chip preset-apply" title="立即检查当前页面输入框下方选项并切换为 0 积分搭配">立即校验并切换为 0 积分搭配</span>
+        </div>
+      </div>
+    </section>
+    <section id="canvasSection" class="panel-card" hidden>
+      <div id="canvasToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="canvasDrawer" title="展开画布工作台：查看全部节点、批量上传素材图、批量铺镜、尾帧续镜、重试与批量下载">
+        <span class="canvas-title">画布工作台</span>
+        <span id="canvasBadge">0 节点</span>
+        <em id="canvasArrow" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11" fill="none"><path d="M2.75 4.5 6 7.75 9.25 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg></em>
+      </div>
+      <div class="canvas-quickbar">
+        <div class="canvas-create-group">
+          <span id="canvasNewVideoBtn" role="button" tabindex="0" class="audit-chip canvas-act-primary" title="在画布新建空白视频节点并自动应用默认参数与 0 积分搭配">+ 视频</span>
+          <span id="canvasNewImageBtn" role="button" tabindex="0" class="audit-chip" title="在画布新建空白图片节点并自动应用默认参数与 0 积分搭配">+ 图片</span>
+          <span id="canvasUploadAllBtn" role="button" tabindex="0" class="audit-chip" title="将已绑定素材库/当前目录的全部素材图一键上传到画布（按住 Shift 或无素材库时可手动多选本地图片）">传全部素材</span>
+        </div>
+        <div class="canvas-mode-seg" role="group" aria-label="画布参考模式快捷切换">
+          <span id="canvasModeAuto" role="button" tabindex="0" class="canvas-seg" data-refmode="auto" title="1-2张图自动首尾帧，3+张图全能参考">智能</span>
+          <span id="canvasModeFirstLast" role="button" tabindex="0" class="canvas-seg" data-refmode="first_last" title="锁定首尾帧模式（1-2图）">首尾帧</span>
+          <span id="canvasModeOmni" role="button" tabindex="0" class="canvas-seg" data-refmode="omni" title="锁定全能参考模式（多图保序）">全能</span>
+        </div>
+      </div>
+      <div id="canvasDrawer" hidden>
+        <div id="canvasSelBar" class="canvas-sel-bar">未选中画布节点 · 点击下方节点「定位」或上方「+ 视频」</div>
+        <div class="canvas-ops-row">
+          <span id="canvasFitBtn" role="button" tabindex="0" class="audit-chip" title="缩放并自适应展示画布中的全部节点">适应画布</span>
+          <span id="canvasStageBtn" role="button" tabindex="0" class="audit-chip canvas-act-primary" title="将当前队列剩余镜头批量新建独立节点并填好参考图与提示词到画布（仅铺镜不提交，方便审阅后一键开跑）">铺镜到画布</span>
+          <span id="canvasQueueBlanksBtn" role="button" tabindex="0" class="audit-chip canvas-act-primary" title="把画布上已铺好的空白视频/图片节点直接载入队列，点「自动队列」即按 0 积分依次跑完并自动下载">空白入队</span>
+          <span id="canvasCheckSelBtn" role="button" tabindex="0" class="audit-chip" title="逐一检查空白画布节点并切换为 0 积分搭配">全检0分</span>
+          <span id="canvasDownloadAllBtn" role="button" tabindex="0" class="audit-chip ok-chip" title="批量无水印下载当前画布中所有已出片的视频/图片节点（按住 Shift 点击仅下载尚未下载的新成片）">全部下载</span>
+        </div>
+        <div class="canvas-subbar">
+          <input id="canvasSearch" type="text" aria-label="搜索画布节点" placeholder="按标题或节点ID筛选…">
+          <span id="canvasStrategyBtn" role="button" tabindex="0" class="audit-chip" title="切换画布队列建点策略：默认（复用选中空白） / 复用空白（自动寻找任意空白节点） / 总是新建">策略:默认</span>
+        </div>
+        <div class="canvas-toolbar">
+          <div class="audit-tabs" role="tablist">
+            <span id="canvasFilterAll" role="tab" tabindex="0" aria-selected="true" class="audit-tab" data-cfilter="all">全部</span>
+            <span id="canvasFilterReady" role="tab" tabindex="0" aria-selected="false" class="audit-tab" data-cfilter="ready">已出片</span>
+            <span id="canvasFilterBlank" role="tab" tabindex="0" aria-selected="false" class="audit-tab" data-cfilter="blank">空白</span>
+            <span id="canvasFilterFailed" role="tab" tabindex="0" aria-selected="false" class="audit-tab" data-cfilter="failed">失败</span>
+          </div>
+          <div class="audit-tools">
+            <span id="canvasRefreshBtn" role="button" tabindex="0" class="audit-chip" title="刷新当前画布节点列表">刷新</span>
+          </div>
+        </div>
+        <div id="canvasNodeList" role="list"></div>
+        <input type="file" accept="image/*" multiple hidden id="canvasUploadFiles">
+      </div>
+    </section>
+    <div id="resume" class="panel-card" hidden>
+      <div class="resume-top">
+        <span id="recent"></span>
+        <span class="resume-top-acts">
+          <span id="retryFailedBtn" role="button" tabindex="0" class="audit-chip warn-chip" hidden title="将当前队列中所有生成失败的镜头一键重置为待跑状态（已完成的镜头自动跳过）">重跑失败</span>
+          <span id="queueOrderToggle" role="button" tabindex="0" class="audit-chip order-toggle" aria-expanded="false" aria-controls="queueOrderDrawer" title="展开队列列表（支持拖拽调序、拖出面板直接一键填写、置顶与移除插队）">调序</span>
+        </span>
+      </div>
+      <label class="resume-pick"><span class="resume-pick-label">起始镜头</span><select id="start" aria-label="选择起始镜头"></select></label>
+    </div>
+    <div id="queueOrderDrawer" hidden>
+      <div class="order-head">
+        <span id="orderSummary">拖拽调序 · 拖出面板即一键填写</span>
+        <span id="orderClearInsBtn" role="button" tabindex="0" class="audit-chip danger" hidden title="移除所有插队镜头，恢复原目录队列">清插队</span>
+      </div>
+      <div id="orderDragHint" class="order-drag-hint" hidden></div>
+      <div id="queueOrderList" role="list"></div>
+    </div>
+    <div class="actions actions-primary">
+      <button id="fill" disabled title="替换当前参考图和提示词，不点击生成">一键填写</button>
+      <button id="clearOne" disabled title="只清空当前参考图和提示词，保留队列和生成记录">一键清空</button>
+      <button id="sendOne" disabled title="立即提交当前镜头（自动校验切换 0 积分搭配，支持人工与 Agent 调用）">一键提交</button>
+    </div>
+    <div class="actions actions-queue">
+      <button id="batch">选择文件夹</button>
+      <button id="run" disabled aria-pressed="false" title="点击立即开启自动队列，逐镜等待完成后自动提交下一镜">自动队列 · 关</button>
+      <button id="stop" disabled>暂停</button>
+    </div>
+    <div id="autoDownloadBar" class="toggle-bar" data-on="true" title="开启后，每个镜头生成完成立即通过浏览器扩展后台 downloads API 自动下载无水印原片，不受 Chrome 二次自动下载限制；队列运行中亦可随时开关">
+      <label class="toggle-label" for="optAutoDownload">
+        <span class="toggle-text">
+          <span class="toggle-title">生成后自动下载 <em id="autoDownloadState" class="toggle-state">开</em></span>
+          <span id="autoDownloadHint" class="toggle-hint">保存至 下载/镜队/镜头.mp4</span>
+        </span>
+        <input type="checkbox" id="optAutoDownload" class="toggle-input" checked aria-label="生成后自动下载">
+        <span class="toggle-switch" aria-hidden="true"></span>
+      </label>
+      <div class="toggle-dir-row">
+        <span id="autoSaveDirBtn" role="button" tabindex="0" class="audit-chip" title="绑定本地项目根目录或分集目录：生成完成的无水印成片将直接写入 episodes/EPxxx/videos/（同名自动递增 _v002 不覆盖旧片）">选项目目录</span>
+        <span id="autoSaveDirClearBtn" role="button" tabindex="0" class="audit-chip danger" hidden title="解除项目目录绑定，恢复保存到浏览器默认的 下载/镜队/ 目录">恢复默认</span>
+      </div>
+    </div>
+    <section id="patchSection" class="panel-card">
+      <div id="patchToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="patchDrawer" title="补拍插队：大模型可直接调用 insertShot 插队，也可在此粘贴大模型输出的补几秒内容插队到上方下拉框，选好后点「一键填写」即可自动传图并转真实 @">
+        <span class="patch-title">补拍插队</span>
+        <span class="patch-tag">小号可填</span>
+        <span id="patchBadge">支持大模型插队</span>
+        <em id="patchArrow" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11" fill="none"><path d="M2.75 4.5 6 7.75 9.25 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg></em>
+      </div>
+      <div id="patchDrawer" hidden>
+        <div class="patch-tools">
+          <span id="patchPasteBtn" role="button" tabindex="0" class="audit-chip" title="从剪贴板读取大模型输出的补镜 JSON 或提示词">粘贴大模型</span>
+          <span id="patchPromptBtn" role="button" tabindex="0" class="audit-chip" title="复制给 DeepSeek/Claude/ChatGPT 的补镜输出模板（自动带上你的素材文件名清单）">复制给大模型模板</span>
+          <span id="patchLibBtn" role="button" tabindex="0" class="audit-chip" title="绑定本地素材库文件夹（记住目录，按 @文件名 / @角色编号 自动找图上传）">绑定素材库</span>
+          <span id="patchRemoveInsBtn" role="button" tabindex="0" class="audit-chip danger" hidden title="移除队列中所有已插队的补拍镜头，恢复原目录队列">清插队</span>
+          <span id="patchClearBtn" role="button" tabindex="0" class="audit-chip danger" title="清空当前补镜内容与手动添加的图片">清空</span>
+        </div>
+        <div id="patchTabs" class="patch-tabs" hidden></div>
+        <textarea id="patchInput" rows="4" spellcheck="false" aria-label="补镜提示词或大模型JSON" placeholder="粘贴大模型给出的补几秒 JSON 或提示词（支持 @文件名 / @CH05 / @舒影 / @图1）… 也可直接把参考图拖进来"></textarea>
+        <div class="patch-meta-row">
+          <input id="patchName" type="text" aria-label="补镜名称" placeholder="补镜名称，如 S05_补4s">
+          <select id="patchDuration" aria-label="补镜时长">
+            <option value="">时长保持</option>
+            <option value="4s">4s</option>
+            <option value="5s">5s</option>
+            <option value="6s">6s</option>
+            <option value="7s">7s</option>
+            <option value="8s">8s</option>
+            <option value="10s">10s</option>
+            <option value="12s">12s</option>
+            <option value="15s">15s</option>
+          </select>
+          <select id="patchRatio" aria-label="补镜比例">
+            <option value="">比例保持</option>
+            <option value="9:16">9:16</option>
+            <option value="16:9">16:9</option>
+            <option value="3:4">3:4</option>
+            <option value="4:3">4:3</option>
+            <option value="1:1">1:1</option>
+            <option value="21:9">21:9</option>
+          </select>
+        </div>
+        <div class="patch-mat-bar">
+          <span id="patchAddImgBtn" role="button" tabindex="0" class="audit-chip" title="手动添加或补充本次要上传的参考图">+ 选图</span>
+          <span id="patchMatHint" class="patch-mat-hint">自动按 @ 从素材库/当前目录匹配</span>
+        </div>
+        <div id="patchMatList" class="patch-mat-list"></div>
+        <div class="preset-checks">
+          <label class="preset-check" title="开启后跳过 0 积分校验且不改你选的模型/分辨率，仅自动上传素材、设置时长并把 @ 转为真实素材图引用，绝不自动点击生成">
+            <input type="checkbox" id="patchAllowPaid" checked>
+            <span>小号积分模式（跳过0积分校验，仅填入不自动提交）</span>
+          </label>
+          <label id="patchKeepRefsWrap" class="preset-check" hidden title="当前未选新参考图时，保留即梦输入区里已有的参考图并继续绑定 @图1/@文件名">
+            <input type="checkbox" id="patchKeepRefs" checked>
+            <span>保留页面已有参考图（仅填提示词并绑定 @）</span>
+          </label>
+        </div>
+        <div class="patch-cta-row">
+          <span id="patchLoadQueueBtn" role="button" tabindex="0" class="patch-cta primary" title="将解析出的补拍镜头插队到上方下拉框（不破坏原目录），选好后点「一键填写」即可传图并自动 @">插队到当前队列</span>
+          <span id="patchFillBtn" role="button" tabindex="0" class="patch-cta" title="不插队，直接把当前补拍镜头填入即梦输入区（仅填不提交）">直接填入</span>
+        </div>
+        <input type="file" accept="image/*" multiple hidden id="patchFiles">
+        <input type="file" webkitdirectory hidden id="patchLibFolder">
+      </div>
+    </section>
+    <section id="auditSection" class="panel-card">
+      <div id="auditToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="auditDrawer" title="展开或收起审计日志，查看每个生成的提交时间">
+        <span class="audit-title">审计日志</span>
+        <span id="auditBadge">0 条提交</span>
+        <em id="auditArrow" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11" fill="none"><path d="M2.75 4.5 6 7.75 9.25 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg></em>
+      </div>
+      <div id="auditDrawer" hidden>
+        <div class="audit-toolbar">
+          <div class="audit-tabs" role="tablist">
+            <span id="tabGens" role="tab" tabindex="0" aria-selected="true" class="audit-tab">生成提交</span>
+            <span id="tabEvents" role="tab" tabindex="0" aria-selected="false" class="audit-tab">操作流水</span>
+          </div>
+          <div class="audit-tools">
+            <span id="auditReconcileBtn" role="button" tabindex="0" class="audit-chip" title="扫描当前页面已生成结果，自动核验排队中记录">对账</span>
+            <span id="auditScopeBtn" role="button" tabindex="0" class="audit-chip" title="切换仅显示当前工作区或全部工作区记录">本区</span>
+            <span id="auditCopyBtn" role="button" tabindex="0" class="audit-chip" title="复制可读提交时间审计摘要">复制</span>
+            <span id="auditCsvBtn" role="button" tabindex="0" class="audit-chip" title="导出生成提交时间台账 CSV（Excel 可直接打开）">CSV</span>
+            <span id="auditJsonBtn" role="button" tabindex="0" class="audit-chip" title="导出完整结构化审计日志 JSON">JSON</span>
+            <span id="auditClearBtn" role="button" tabindex="0" class="audit-chip danger" title="清空非活跃的审计记录">清空</span>
+          </div>
+        </div>
+        <div id="auditSummary">暂无生成提交记录</div>
+        <div id="auditList" role="log" aria-live="polite"></div>
+      </div>
+    </section>
+    <input type="file" webkitdirectory hidden id="folder">
+  </div>
+</main>
+<div id="jdModal" class="jd-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="jdModalTitle" aria-describedby="jdModalMsg" hidden>
+  <div id="jdModalCard" class="jd-modal-card" data-tone="warn">
+    <div class="jd-modal-head">
+      <span id="jdModalIcon" class="jd-modal-icon" aria-hidden="true"></span>
+      <div class="jd-modal-heading">
+        <div id="jdModalTitle" class="jd-modal-title">确认操作</div>
+        <div id="jdModalMsg" class="jd-modal-msg"></div>
+      </div>
+    </div>
+    <div id="jdModalDetail" class="jd-modal-detail" hidden></div>
+    <div class="jd-modal-actions">
+      <span id="jdModalCancel" role="button" tabindex="0" class="jd-modal-btn">取消</span>
+      <span id="jdModalOk" role="button" tabindex="0" class="jd-modal-btn primary">确定</span>
+    </div>
+  </div>
+</div>

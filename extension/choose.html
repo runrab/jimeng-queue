@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>镜队 · 分集目录</title>
+<style>
+:root{
+  color-scheme:dark;
+  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",system-ui,sans-serif;
+  --bg-top:#171b24;
+  --bg-btm:#0e1118;
+  --card:rgba(255,255,255,.038);
+  --card-border:rgba(255,255,255,.09);
+  --text-primary:#f2f6ff;
+  --text-secondary:#b6c2d8;
+  --text-muted:#7d8ba4;
+  --accent:#66ecc4;
+  --accent-bright:#90f7d8;
+  --accent-deep:#46d3a8;
+  --accent-ink:#06231d;
+  --accent-soft:rgba(76,226,181,.14);
+  --accent-border:rgba(104,238,198,.36);
+  --rose:#ff9aa3;
+  --rose-soft:rgba(244,92,110,.14);
+  --rose-border:rgba(244,92,110,.36);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+}
+body[data-mode=library]{
+  --accent:#7ec6ff;
+  --accent-bright:#a6d9ff;
+  --accent-deep:#49a2f2;
+  --accent-ink:#061c33;
+  --accent-soft:rgba(78,166,255,.15);
+  --accent-border:rgba(116,188,255,.38);
+}
+body[data-mode=savedir]{
+  --accent:#ffd17c;
+  --accent-bright:#ffe4a8;
+  --accent-deep:#f0ae44;
+  --accent-ink:#281904;
+  --accent-soft:rgba(245,190,88,.15);
+  --accent-border:rgba(255,209,124,.4);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+@keyframes jdSpin{to{transform:rotate(360deg)}}
+@keyframes jdFadeUp{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+html,body{height:100%;margin:0}
+body{
+  font:13px/1.5 var(--font-sans);
+  color:var(--text-primary);
+  background:
+    radial-gradient(90% 60% at 88% 0%,var(--accent-soft) 0%,transparent 65%),
+    linear-gradient(180deg,var(--bg-top) 0%,var(--bg-btm) 100%);
+  padding:16px 18px 14px;
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+  user-select:none;
+}
+.shell{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+  min-height:0;
+  animation:jdFadeUp .2s var(--ease-out);
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:.02em;
+  color:#e9f0fc;
+}
+.brand-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 10px var(--accent-border);
+}
+.mode-badge{
+  font-size:10.5px;
+  font-weight:650;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--accent-bright);
+  border:1px solid var(--accent-border);
+}
+.hero{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+}
+.hero-icon{
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--accent-soft);
+  color:var(--accent-bright);
+  border:1px solid var(--accent-border);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.hero-copy{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+  flex:1;
+}
+h3{
+  margin:0;
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:.01em;
+  line-height:1.3;
+  color:#f7faff;
+}
+.subtitle{
+  margin:0;
+  font-size:12px;
+  line-height:1.48;
+  color:var(--text-secondary);
+}
+.last-card{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 11px;
+  border-radius:11px;
+  background:rgba(255,255,255,.042);
+  border:1px solid var(--card-border);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.last-icon{
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(255,255,255,.06);
+  color:var(--accent-bright);
+}
+.last-meta{
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  min-width:0;
+  flex:1;
+}
+.last-label{
+  font-size:10.5px;
+  color:var(--text-muted);
+}
+.last-name{
+  font-size:13px;
+  font-weight:650;
+  color:#f2f6ff;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.status-box{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 11px;
+  border-radius:10px;
+  background:var(--card);
+  border:1px solid rgba(255,255,255,.07);
+  color:var(--text-secondary);
+  font-size:12px;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+  user-select:text;
+}
+.status-box[data-tone=loading]{
+  background:var(--accent-soft);
+  border-color:var(--accent-border);
+  color:var(--accent-bright);
+  font-weight:550;
+}
+.status-box[data-tone=error]{
+  background:var(--rose-soft);
+  border-color:var(--rose-border);
+  color:#ffb4bc;
+  font-weight:550;
+}
+.spinner{
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  border:2px solid rgba(255,255,255,.22);
+  border-top-color:currentColor;
+  flex:none;
+  animation:jdSpin .75s linear infinite;
+}
+.actions{
+  margin-top:auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+button{
+  flex:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-width:0;
+  padding:10px 14px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg,rgba(255,255,255,.095) 0%,rgba(255,255,255,.05) 100%);
+  color:#eef3ff;
+  font:600 13px/1.2 var(--font-sans);
+  cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.07);
+  transition:transform .12s ease,filter .14s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease;
+}
+button:hover:enabled{
+  background:linear-gradient(180deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.085) 100%);
+  border-color:rgba(255,255,255,.22);
+  transform:translateY(-.5px);
+}
+button:active:enabled{transform:translateY(0);filter:brightness(.96)}
+button:focus-visible{outline:2px solid var(--accent-bright);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default;box-shadow:none}
+#reuse,#reuse[hidden]+button{
+  background:linear-gradient(135deg,var(--accent-bright) 0%,var(--accent-deep) 100%);
+  color:var(--accent-ink);
+  border-color:var(--accent-border);
+  font-weight:700;
+  box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.5);
+}
+#reuse:hover:enabled,#reuse[hidden]+button:hover:enabled{
+  filter:brightness(1.06);
+}
+.foot-tip{
+  font-size:11px;
+  color:var(--text-muted);
+  text-align:center;
+  line-height:1.35;
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <span class="brand"><span class="brand-dot" aria-hidden="true"></span>镜队</span>
+      <span id="modeBadge" class="mode-badge">分集目录</span>
+    </div>
+    <div class="hero">
+      <div class="hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none">
+          <path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.4a2 2 0 0 1 1.56.75l1.08 1.35a1.5 1.5 0 0 0 1.17.56H18a2.5 2.5 0 0 1 2.5 2.5v6.84A2.5 2.5 0 0 1 18 19.5H6a2.5 2.5 0 0 1-2.5-2.5V7.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="hero-copy">
+        <h3>选择分集目录</h3>
+        <p id="subtitle" class="subtitle">只读取镜头里的图片和提示词，恢复目录时不会自动提交。</p>
+      </div>
+    </div>
+    <div id="lastCard" class="last-card" hidden>
+      <div class="last-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none">
+          <path d="M3.2 6.5A1.8 1.8 0 0 1 5 4.7h2.7a1.5 1.5 0 0 1 1.18.57l.84 1.03a1.2 1.2 0 0 0 .93.45H15a1.8 1.8 0 0 1 1.8 1.8v5.2A1.8 1.8 0 0 1 15 15.55H5a1.8 1.8 0 0 1-1.8-1.8V6.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="last-meta">
+        <span id="lastLabel" class="last-label">上次使用的分集目录</span>
+        <span id="lastName" class="last-name"></span>
+      </div>
+    </div>
+    <div id="statusBox" class="status-box" data-tone="normal" hidden>
+      <span id="statusSpinner" class="spinner" hidden aria-hidden="true"></span>
+      <span id="info">只读取镜头里的图片和提示词。恢复时不会自动提交。</span>
+    </div>
+    <div class="actions">
+      <button id="reuse" hidden>使用上次目录</button>
+      <button id="pick" disabled>选择文件夹</button>
+    </div>
+    <div id="footTip" class="foot-tip">按 Esc 可关闭 · 按住 Shift 点击面板「选择文件夹」可快速普通导入</div>
+  </div>
+  <script src="directory.js"></script>
+  <script src="folder.js"></script>
+  <script src="choose.js"></script>
+</body>
+</html>
