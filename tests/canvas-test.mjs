@@ -431,7 +431,7 @@ assert.equal(hosts.length,1)
 assert.equal(hosts[0].dataset.surface,'canvas')
 assert.equal(ids.get('surfaceBadge').textContent,'画布模式')
 const st0=await windowObj.jingdui.status()
-assert.equal(st0.version,'2.3.0')
+assert.equal(st0.version,JSON.parse(read('manifest.json')).version)
 assert.equal(st0.autoDownload,true)
 assert.equal(st0.surface,'canvas')
 assert.equal(st0.projectId,'823431dd-8346-4439-b9c5-e2da7ee3a128')
@@ -749,8 +749,8 @@ assert.equal(dedupAllRes.method,'dedup-skip')
   const chipDocStore={doc:null}
   const canvasMaterials=[{
     id:'slot-1',
-    fileName:'WLENV02-卧室空镜',
-    label:'WLENV02-卧室空镜',
+    fileName:'ENV02-卧室空镜',
+    label:'ENV02-卧室空镜',
     type:2,
     presentation:{
       kind:2,
@@ -767,7 +767,7 @@ assert.equal(dedupAllRes.method,'dedup-skip')
   }
   const fakeEditorEl={
     editor:fakeEditor,
-    innerText:'参考图绑定：WLENV02-卧室空镜'
+    innerText:'参考图绑定：ENV02-卧室空镜'
   }
   const fakeForm={
     __reactFiber$test:{
@@ -814,13 +814,13 @@ assert.equal(dedupAllRes.method,'dedup-skip')
   }
 
   // While thumbnailUrl is still blob:, bridge MUST report materials-uploading instead of emitting broken URI!
-  const blobRes=await callRefs({op:'writePrompt',surface:'canvas',mediaType:'video',prompt:'场景：@WLENV02-卧室空镜.png'})
+  const blobRes=await callRefs({op:'writePrompt',surface:'canvas',mediaType:'video',prompt:'场景：@ENV02-卧室空镜.png'})
   assert.equal(blobRes.ok,false)
   assert.equal(blobRes.reason,'materials-uploading')
 
   // Once cloud CDN URL settles, bridge MUST emit native composerChip with full tos-cn-i-... URI!
   canvasMaterials[0].presentation.thumbnailUrl='https://p9-dreamina-sign.byteimg.com/tos-cn-i-tb4s082cfz/abc123def456~tplv-tb4s082cfz-aigc_resize:360:360.webp?x=1'
-  const okRes=await callRefs({op:'writePrompt',surface:'canvas',mediaType:'video',prompt:'场景：@WLENV02-卧室空镜.png（测试）',fileNames:['WLENV02-卧室空镜.png']})
+  const okRes=await callRefs({op:'writePrompt',surface:'canvas',mediaType:'video',prompt:'场景：@ENV02-卧室空镜.png（测试）',fileNames:['ENV02-卧室空镜.png']})
   assert.equal(okRes.ok,true)
   assert.equal(okRes.chipType,'composerChip')
   assert.equal(okRes.boundCount,1)

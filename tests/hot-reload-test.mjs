@@ -53,10 +53,12 @@ function sendToWorker(msg){
 const initialPanel=await sendToWorker({op:'panel'})
 assert.ok(initialPanel.digest && initialPanel.digest.length===64)
 
-// Unchanged files -> dev-check returns changed: false, no reload
+// Unchanged files -> dev-check returns changed: false, no reload, and ZERO executeScript injections
 const check1=await sendToWorker({op:'dev-check',digest:initialPanel.digest})
 assert.equal(check1.changed,false)
+assert.equal(check1.deferred,false)
 assert.equal(reloadCount,0)
+assert.equal(injectedCalls.length,0,'Unchanged dev-check must not inject scripts into tabs')
 
 // Simulate developer/Agent editing style.css on disk while another Jimeng tab is running a queue -> deferred!
 virtualFiles.set('style.css',virtualFiles.get('style.css')+'\n/* live edit */')

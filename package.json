@@ -1,11 +1,36 @@
 {
   "name": "jimeng-queue",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "private": true,
   "type": "module",
-  "description": "镜队 · 即梦视频队列 Chrome 扩展（支持生成页与画布首尾帧双模式、默认参数配置、0积分自动搭配、生成后无水印自动下载与提交时间审计日志）",
+  "license": "MIT",
+  "description": "镜队 · 即梦视频队列 Chrome 扩展（生成页/画布双模式、0积分自动搭配与防扣费校验、生成后无水印自动下载、提交审计台账与 Agent 桥接）",
+  "author": "runrab",
+  "homepage": "https://github.com/runrab/jimeng-queue#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/runrab/jimeng-queue.git"
+  },
+  "bugs": {
+    "url": "https://github.com/runrab/jimeng-queue/issues"
+  },
+  "keywords": [
+    "jimeng",
+    "dreamina",
+    "seedance",
+    "chrome-extension",
+    "manifest-v3",
+    "ai-video",
+    "batch-queue",
+    "automation"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
-    "test": "node tests/folder-test.mjs && node tests/guard-test.mjs && node tests/audit-test.mjs && node tests/preset-test.mjs && node tests/canvas-test.mjs && node tests/test.mjs && node tests/panel-test.mjs && node tests/hot-reload-test.mjs && node tests/download-test.mjs && node tests/patch-test.mjs && node tests/failure-test.mjs && node tests/optimize-test.mjs",
-    "pack": "mkdir -p dist && cd extension && rm -f ../dist/jimeng-queue.zip && zip -q -r ../dist/jimeng-queue.zip ."
+    "check": "node scripts/check.mjs",
+    "test": "node scripts/test.mjs",
+    "pack": "node scripts/pack.mjs",
+    "verify": "npm run check && npm test && npm run pack"
   }
 }

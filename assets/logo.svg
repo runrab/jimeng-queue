@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1a2232"/>
+      <stop offset="55%" stop-color="#111622"/>
+      <stop offset="100%" stop-color="#0b0f18"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="78%" cy="18%" r="62%">
+      <stop offset="0%" stop-color="#66ecc4" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#46d3a8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#46d3a8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="26" y1="26" x2="104" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#96fae0"/>
+      <stop offset="55%" stop-color="#66ecc4"/>
+      <stop offset="100%" stop-color="#3bc59b"/>
+    </linearGradient>
+    <linearGradient id="cardBack" x1="20" y1="24" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#66ecc4" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#66ecc4" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="cardMid" x1="26" y1="30" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7ef2d2" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#46d3a8" stop-opacity="0.26"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded dark glass badge -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bg)"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#glow)"/>
+  <rect x="7" y="7" width="114" height="114" rx="27" stroke="#ffffff" stroke-opacity="0.13" stroke-width="2"/>
+
+  <!-- Stacked queue frame 3 (back) -->
+  <rect x="24" y="25" width="54" height="44" rx="10" fill="url(#cardBack)" stroke="#66ecc4" stroke-opacity="0.35" stroke-width="2"/>
+
+  <!-- Stacked queue frame 2 (middle) -->
+  <rect x="35" y="38" width="58" height="46" rx="11" fill="#131c29" stroke="url(#cardMid)" stroke-width="2.5"/>
+
+  <!-- Front hero shot frame (film / video card with play triangle) -->
+  <rect x="44" y="51" width="60" height="48" rx="12" fill="#0d1520" stroke="url(#accent)" stroke-width="4"/>
+
+  <!-- Film perforations / queue indicator dots on top edge of front card -->
+  <circle cx="56" cy="61" r="2.6" fill="#66ecc4" fill-opacity="0.85"/>
+  <circle cx="65" cy="61" r="2.6" fill="#66ecc4" fill-opacity="0.45"/>
+  <circle cx="74" cy="61" r="2.6" fill="#66ecc4" fill-opacity="0.25"/>
+
+  <!-- Play glyph inside front frame -->
+  <path d="M67 68.5 L85 78.5 L67 88.5 Z" fill="url(#accent)" stroke="url(#accent)" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Top-right sparkle / zero-credit badge star -->
+  <path d="M96 24 L98.4 30.6 L105 33 L98.4 35.4 L96 42 L93.6 35.4 L87 33 L93.6 30.6 Z" fill="#96fae0"/>
+</svg>

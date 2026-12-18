@@ -370,10 +370,15 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
     return
   }
   if(msg.op==='dev-check'){
-    Promise.all([computeBundleDigest(),anyJimengTabRunning()]).then(([digest,busy])=>{
+    computeBundleDigest().then(async digest=>{
       const rawChanged=!!(msg.digest&&digest&&msg.digest!==digest)
-      const changed=rawChanged&&!busy
-      reply({changed,deferred:rawChanged&&busy,digest})
+      if(!rawChanged){
+        reply({changed:false,deferred:false,digest})
+        return
+      }
+      const busy=await anyJimengTabRunning()
+      const changed=!busy
+      reply({changed,deferred:busy,digest})
       if(changed) scheduleExtensionReload()
     }).catch(()=>reply({changed:false}))
     return true

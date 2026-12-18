@@ -168,13 +168,14 @@ await new Promise(r=>setImmediate(r))
 // 1. Verify panel mounted even WITHOUT &type=video in URL because creationMode is 视频生成, and shadowRoot is OPEN
 assert.equal(hosts.length,1)
 assert.ok(hosts[0].shadowRoot,'shadowRoot must be open for Agent access')
-assert.equal(hosts[0].dataset.version,'2.3.0')
+const EXPECTED_VERSION=JSON.parse(read('manifest.json')).version
+assert.equal(hosts[0].dataset.version,EXPECTED_VERSION)
 assert.equal(hosts[0].dataset.autoDownload,'true')
 assert.ok(windowObj.jingdui,'window.jingdui bridge must be exposed in Main World')
 assert.deepEqual([...html.matchAll(/<button[^>]*>([^<]+)/g)].map(m=>m[1]),
   ['一键填写','一键清空','一键提交','选择文件夹','自动队列 · 关','暂停'])
 assert.ok(!html.includes('禁止工具、自动化和大模型点击'),'Anti-agent aria-description must be removed')
-console.log('PASS: open Shadow DOM, ?workspace route without type=video, and window.jingdui v2.3.0 bridge mounted')
+console.log(`PASS: open Shadow DOM, ?workspace route without type=video, and window.jingdui v${EXPECTED_VERSION} bridge mounted`)
 
 // Verify getPreset() & setPreset()
 const p0=await windowObj.jingdui.getPreset()

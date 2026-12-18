@@ -1,8 +1,15 @@
 {
   "manifest_version": 3,
   "name": "镜队 · 即梦视频队列",
-  "version": "2.3.0",
-  "description": "支持生成页与画布首尾帧双模式、默认参数配置与提交前自动切换0积分搭配、生成后无水印自动下载、提交时间审计日志与实时热更新。",
+  "version": "2.3.1",
+  "description": "即梦批量视频/图片队列助手：支持生成页与画布首尾帧双模式、0积分自动搭配与防扣费校验、生成后无水印自动下载、提交审计台账与 Agent 桥接。",
+  "homepage_url": "https://github.com/runrab/jimeng-queue",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": ["storage", "scripting", "downloads"],
   "host_permissions": [
     "https://jimeng.jianying.com/*",
@@ -35,6 +42,13 @@
       "world": "MAIN"
     }
   ],
-  "action": {"default_title": "展开或收起即梦队列"},
+  "action": {
+    "default_title": "展开或收起即梦队列",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
   "background": {"service_worker": "worker.js"}
 }

@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         # Verify open Shadow DOM + window.jingdui Main World Agent bridge!
         web.wait_for_function("()=>!!window.jingdui && !!document.querySelector('#jingdui-video-panel')?.shadowRoot")
         st0=web.evaluate("()=>window.jingdui.status()")
-        assert st0['version']=='2.3.0', st0
+        assert st0['version']==manifest['version'], st0
         assert st0['autoDownload'] is True, st0
         diag=web.evaluate("()=>window.jingdui.diagnose()")
         assert diag['routeOk'] is True, diag

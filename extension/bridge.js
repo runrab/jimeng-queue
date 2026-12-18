@@ -478,7 +478,7 @@
             registerShort(codeMatch[1],{...baseMeta,boundary:'code'})
             if(codeMatch[2]&&codeMatch[2]!==codeMatch[1]) registerShort(codeMatch[2],{...baseMeta,boundary:'code'})
           }
-          // Unique CJK entity/character segment right after code or prefix (e.g. 02_CH01C-舒影-... -> @舒影)
+          // Unique CJK entity/character segment right after code or prefix (e.g. 02_CH01C-林夏-... -> @林夏)
           const afterCode=codeMatch?stem.slice(codeMatch[0].length).replace(/^[-_\s]+/,''):stem.replace(/^\d{1,2}[-_\s]+/,'')
           const cjkSeg=afterCode.split(/[-_\s]+/)[0]||''
           if(/^[\u4e00-\u9fa5]{2,8}$/.test(cjkSeg)){
@@ -1136,7 +1136,7 @@
     togglePanel:(open)=>call('toggleCanvas',typeof open==='boolean'?{open}:{})
   }
   const api={
-    version:'2.3.0',
+    version:'2.3.1',
     get panel(){return document.getElementById('jingdui-video-panel')},
     get shadowRoot(){return document.getElementById('jingdui-video-panel')?.shadowRoot||null},
     isReady,
@@ -1144,7 +1144,7 @@
     canvas:canvasApi,
     help(){
       return {
-        version:'2.3.0',
+        version:'2.3.1',
         commands:{
           'isReady()':'同步检查镜队面板是否已挂载就绪（不抛异常）',
           'waitReady(timeoutMs=15000)':'等待镜队面板挂载与 RPC 通道就绪，返回 {ready, status}',
@@ -1179,13 +1179,13 @@
           'canvas.clearQueue()':'清除已持久化的画布「空白入队」续跑队列缓存',
           'canvas.waitNode(nodeId?, opts?)':'等待指定画布节点生成完成（可传 {download:true} 完成后立即下载）',
           'canvas.togglePanel(open?)':'展开或收起面板中的「画布工作台」抽屉',
-          'insertShot(shotOrList, opts?)':'大模型直接插队补拍镜头到当前队列下拉框（不破坏原目录；默认插到当前位置并选中，小号积分模式可直接点「一键填写」传图+自动@）。支持对象/数组/JSON/Markdown，opts:{position:"current"|"front"|"after"|"end", select:true, allowPaidFill:true}',
+          'insertShot(shotOrList, opts?)':'大模型直接插队补拍镜头到当前队列下拉框（不破坏原目录；默认插到当前位置并选中，付费积分仅填模式可直接点「一键填写」传图+自动@）。支持对象/数组/JSON/Markdown，opts:{position:"current"|"front"|"after"|"end", select:true, allowPaidFill:true}',
           'insertShots(list, opts?)':'insertShot 别名，一次插队多段补拍镜头到下拉框供人工自由选择并一键填写',
           'removeInserted(name?)':'移除指定或全部插队镜头，恢复原目录队列',
           'moveShot(name, to)':'调整指定镜头在队列中的顺序（to 支持 "up"|"down"|"top"|"bottom"|"current" 或目标序号 0..N-1）',
           'reorderShots(orderedNames)':'按给定的镜头名数组重排队列顺序（未列出的镜头按原序排在后面）',
           'stagePatch(patchOrText, opts?)':'投递补镜内容到「补拍插队」抽屉（可传 {loadQueue:true} 直接插队）',
-          'fillPatch(patchOrText?, opts?)':'小号积分补镜一键填入：上传素材、设置时长并把 @ 自动转为真实素材图引用，绝不自动点击生成，方便微调后手动生成',
+          'fillPatch(patchOrText?, opts?)':'付费积分补镜一键填入：上传素材、设置时长并把 @ 自动转为真实素材图引用，绝不自动点击生成，方便微调后手动生成',
           'getPatch()':'查询当前已暂存的补镜信息、匹配到的素材与缺失提示',
           'setPatchIndex(index)':'多段补镜时切换当前激活的补镜序号',
           'clearPatch()':'清空补镜速填内容与手动图片',

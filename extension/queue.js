@@ -13,7 +13,7 @@ function detectJimengRoute(loc=location){
 }
 
 async function mountQueue(host){
-  const VERSION='2.3.0'
+  const VERSION=chrome.runtime?.getManifest?.()?.version||'2.3.1'
   const SESSION_ID='S_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)
   const root=host.attachShadow({mode:'open'})
   const rawPanel=await chrome.runtime.sendMessage({op:'panel'})
@@ -164,14 +164,14 @@ async function mountQueue(host){
         return '[画布重做] 复制节点 '+(e.clonedFrom||'')+' → '+(e.nodeId||'')+(e.actor==='agent'?' (Agent)':'')
       case 'shot.fill':
         return '[填写] '+(shotTag||'当前镜')+' 已填入 '+(e.filesCount||0)+' 张参考图与提示词'+
-          (e.paidFill?' [小号积分]':'')+(e.mentionsBound?' (自动@×'+e.mentionsBound+')':'')+
+          (e.paidFill?' [积分仅填]':'')+(e.mentionsBound?' (自动@×'+e.mentionsBound+')':'')+
           (e.refMode?' ('+e.refMode+')':'')+(e.actor==='agent'?' (Agent)':'')
       case 'shot.drag-fill':
         return '[拖出填写] '+(shotTag||'当前镜')+' 已拖出面板触发一键填写'
       case 'patch.staged':
         return '[补镜载入] '+(e.name||'补镜')+'（共 '+(e.patchesCount||1)+' 段，匹配 '+(e.matchedCount||0)+' 图'+(e.missingCount?'，缺 '+e.missingCount+' 图':'')+(e.duration?'，'+e.duration:'')+'）'+(e.actor==='agent'?' (Agent)':'')
       case 'patch.filled':
-        return '[补镜填入] '+(e.shot||'补镜')+' 已填入 '+(e.filesCount||0)+' 图'+(e.mentionsBound?' + '+e.mentionsBound+' 个真实@':'')+(e.duration?' · '+e.duration:'')+(e.paidFill?'（小号仅填）':'')+(e.actor==='agent'?' (Agent)':'')
+        return '[补镜填入] '+(e.shot||'补镜')+' 已填入 '+(e.filesCount||0)+' 图'+(e.mentionsBound?' + '+e.mentionsBound+' 个真实@':'')+(e.duration?' · '+e.duration:'')+(e.paidFill?'（积分仅填）':'')+(e.actor==='agent'?' (Agent)':'')
       case 'queue.inserted':
         return '[补拍插队] 已插队 '+(e.count||1)+' 镜：'+(Array.isArray(e.names)?e.names.join('、'):(e.name||''))+(e.actor==='agent'?' (Agent)':'')
       case 'queue.inserted-removed':
@@ -2058,7 +2058,7 @@ async function mountQueue(host){
   bindRoleClick($('applyPresetBtn'),()=>{void applyLiveZeroCredit('user')})
 
   // =========================================================================
-  // Quick-Patch Drawer (补镜速填 · 小号积分) & Persistent Material Library
+  // Quick-Patch Drawer (补镜速填 · 积分仅填) & Persistent Material Library
   // =========================================================================
   function buildAssetPoolEntries(){
     const entries=[]
@@ -2636,7 +2636,7 @@ async function mountQueue(host){
     void persistInsertedShots()
 
     const first=built[0]
-    const firstMeta=[first.duration,first.files.length+'图',first.allowPaidFill?'小号可填':''].filter(Boolean).join(' · ')
+    const firstMeta=[first.duration,first.files.length+'图',first.allowPaidFill?'积分可填':''].filter(Boolean).join(' · ')
     const missTotal=Object.values(missingByShot).reduce((n,arr)=>n+arr.length,0)
     const msg=built.length===1
       ?('已插队：'+first.name+'（'+firstMeta+(missTotal?' · 缺'+missTotal+'图':'')+'）· 下拉可选，点「一键填写」即可')
@@ -4663,7 +4663,7 @@ async function mountQueue(host){
               await sleep(3000)
             }
             check()
-            state(isPaidFill?'准备画布补镜节点（小号仅填）':'准备画布节点并校验 0 积分搭配')
+            state(isPaidFill?'准备画布补镜节点（积分仅填）':'准备画布节点并校验 0 积分搭配')
             const usedNodeIds=new Set(jobs.filter(x=>x!==j&&x.nodeId).map(x=>x.nodeId))
             const prep=await canvasPrepareNode(cfg,{
               filesCount:j.files.length,
@@ -4735,7 +4735,7 @@ async function mountQueue(host){
               refMode:shotRefMode
             }
             if(cfg.jimeng!==false&&curPreset&&typeof ensureGeneratePagePreset==='function'){
-              state(isPaidFill?'准备小号补镜参数':'核对并切换 0 积分搭配')
+              state(isPaidFill?'准备付费补镜参数':'核对并切换 0 积分搭配')
               const pre=await ensureGeneratePagePreset(cfg,curPreset,presetOpts,sleep)
               if(pre?.changes?.length){
                 recordLog('info','preset.auto-adjusted',{shot:j.name,changes:pre.changes,actor},true)
@@ -6505,7 +6505,7 @@ async function mountQueue(host){
       const wantPaidFill=opts.allowPaidFill===true||(typeof rawShot==='object'&&rawShot?.allowPaidFill===true)
       const wantWait=opts.wait===true||opts.mode==='complete'
       const wantSubmit=(opts.submit===true||opts.mode==='submit'||opts.mode==='complete'||wantWait)&&opts.fillOnly!==true
-      if(wantSubmit&&wantPaidFill) throw Error('安全保护：小号积分模式仅支持填写（fillOnly），禁止通过 runShot 自动提交扣费')
+      if(wantSubmit&&wantPaidFill) throw Error('安全保护：付费积分仅填模式仅支持填写（fillOnly），禁止通过 runShot 自动提交扣费')
 
       let targetName=null
       if(typeof rawShot==='string'){
@@ -6833,7 +6833,7 @@ async function mountQueue(host){
     tornDown=true
     clearInterval(refresh)
     clearInterval(keepAlive)
-    clearInterval(devWatch)
+    if(devWatch) clearInterval(devWatch)
     if(routeInterval) clearInterval(routeInterval)
     for(const tid of activeBgDownloadTimers) clearTimeout(tid)
     activeBgDownloadTimers.clear()
@@ -6848,9 +6848,10 @@ async function mountQueue(host){
     host.remove?.()
     if(queueHost===host) queueHost=null
   }
+  const isPackagedInstall=Boolean(chrome.runtime?.getManifest?.()?.update_url)
   let checkingDev=false
   async function checkHotReload(){
-    if(tornDown||isLocalTest||!loadedDigest||checkingDev||active||clearing||watching.size>0) return
+    if(tornDown||isLocalTest||isPackagedInstall||!loadedDigest||checkingDev||active||clearing||watching.size>0) return
     if(!chrome.runtime?.id){teardown();return}
     checkingDev=true
     try{
@@ -6924,11 +6925,11 @@ async function mountQueue(host){
       chrome.runtime.sendMessage({op:'ping'}).catch(()=>{})
     }
   },24000)
-  // Live hot-reload watcher for folder-installed extension: checks local bundle hash
-  // every 2s while idle and hot-swaps in place without refreshing the Jimeng page!
-  const devWatch=setInterval(()=>{
+  // Live hot-reload watcher for unpacked local development installs only.
+  // Packaged / store installs (manifest.update_url present) skip disk polling completely.
+  const devWatch=isPackagedInstall?null:setInterval(()=>{
     if(document.visibilityState!=='hidden') void checkHotReload()
-  },2000)
+  },4000)
 }
 let queueHost,routeInterval
 function isSupportedJimengPage(){
