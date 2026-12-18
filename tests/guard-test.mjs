@@ -186,7 +186,7 @@ console.log('PASS: Tiptap @-icon placeholder recognized as empty and bulk refere
 
 // 6. Poll ignores loading animation <video>, deduplicates oldKeys, and uses 80-char prefix
 document.body.innerText=''
-const shared24='【视频8】参考图绑定：@01_ENV14-舒家阴'
+const shared24='【视频8】参考图绑定：@01_ENV14-老宅阴'
 const promptA=shared24+'雨午后新中式客厅空镜.png；角色A动作描述完整第一镜内容超过八十个字符确保唯一匹配A'
 const promptB=shared24+'雨午后新中式客厅空镜.png；角色B完全不同动作描述第二镜内容超过八十个字符确保唯一匹配B'
 const makeVideoCard=(key,prompt,src,loading=false)=>{
@@ -225,12 +225,12 @@ console.log('PASS: poll filters loading animation video, ignores remounted oldKe
 document.body.innerText='等待提交中 生成队列拥挤'
 const archivedCard=makeVideoCard(
   'key-s26',
-  '【视频 2】 参考图绑定：@01_ENV24-段氏集团现代轻奢总裁办公室空镜.png；@02_CH03-段淮-港城二公子-四视图.png 场景描述：完整出片',
+  '【视频 2】 参考图绑定：@01_ENV24-现代轻奢办公室空镜.png；@02_CH03-顾言-商务男主-四视图.png 场景描述：完整出片',
   'https://v6-artist.vlabvod.com/x/y/video/tos/cn/tos-cn-v-148450/oArchivedS26Key1234567890/?dy_q=9'
 )
 const activeCard={
   dataset:{generatedRecordKey:'key-s32'},
-  innerText:'【视频 3】 参考图绑定：@01_ENV25-京北中央剧院西门空镜.png 等待提交中 取消生成',
+  innerText:'【视频 3】 参考图绑定：@01_ENV25-剧场西门空镜.png 等待提交中 取消生成',
   parentElement:document.body,
   matches:s=>s.includes('data-generated-record-key'),
   querySelector:s=>s.includes('cancel-queue')?{innerText:'等待提交中',matches:()=>true,getBoundingClientRect:()=>({width:80,height:24})}:null,
@@ -243,7 +243,7 @@ document.querySelectorAll=s=>{
 }
 const byFiles=ctx.page('probeShot',cfg,{
   prompt:'',
-  fileNames:['01_ENV24-段氏集团现代轻奢总裁办公室空镜.png','02_CH03-段淮-港城二公子-四视图.png'],
+  fileNames:['01_ENV24-现代轻奢办公室空镜.png','02_CH03-顾言-商务男主-四视图.png'],
   promptLength:78
 })
 assert.equal(byFiles.state,'ready')
@@ -252,7 +252,7 @@ assert.equal(byFiles.pageOccupied,true)
 assert.deepEqual([...byFiles.mediaIds],['key-s26:oArchivedS26Key1234567890'])
 const genericRejected=ctx.page('probeShot',cfg,{prompt:'',fileNames:['01.png','02.png'],promptLength:78})
 assert.equal(genericRejected.state,'not_found')
-const activeProbe=ctx.page('probeShot',cfg,{prompt:'',fileNames:['01_ENV25-京北中央剧院西门空镜.png'],promptLength:48})
+const activeProbe=ctx.page('probeShot',cfg,{prompt:'',fileNames:['01_ENV25-剧场西门空镜.png'],promptLength:48})
 assert.equal(activeProbe.state,'generating')
 console.log('PASS: probeShot reconciles ready & generating cards while page is occupied and safely falls back to descriptive fileNames')
 

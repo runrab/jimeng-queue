@@ -23,9 +23,9 @@
             <input type="checkbox" id="optAutoBindMentions" checked>
             <span>提示词中的 @ 自动转为实际素材图引用</span>
           </label>
-          <label class="preset-check" title="小号消耗积分场景：开启后，「一键填写」会跳过 0 积分校验且不强行切换模型/720P，方便上传素材与自动 @ 后微调手动点生成（一键提交与自动队列仍受 0 积分保护）">
+          <label class="preset-check" title="付费/消耗积分微调场景：开启后，「一键填写」会跳过 0 积分校验且不强行切换模型/720P，方便上传素材与自动 @ 后微调手动点生成（一键提交与自动队列仍受 0 积分保护）">
             <input type="checkbox" id="optAllowPaidFill">
-            <span>小号积分仅填写（不拦一键填写，不自动扣费提交）</span>
+            <span>付费积分仅填写（不拦一键填写，不自动扣费提交）</span>
           </label>
         </div>
         <div class="preset-grid">
@@ -186,7 +186,7 @@
     <section id="patchSection" class="panel-card">
       <div id="patchToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="patchDrawer" title="补拍插队：大模型可直接调用 insertShot 插队，也可在此粘贴大模型输出的补几秒内容插队到上方下拉框，选好后点「一键填写」即可自动传图并转真实 @">
         <span class="patch-title">补拍插队</span>
-        <span class="patch-tag">小号可填</span>
+        <span class="patch-tag">积分可填</span>
         <span id="patchBadge">支持大模型插队</span>
         <em id="patchArrow" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11" fill="none"><path d="M2.75 4.5 6 7.75 9.25 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg></em>
       </div>
@@ -199,7 +199,7 @@
           <span id="patchClearBtn" role="button" tabindex="0" class="audit-chip danger" title="清空当前补镜内容与手动添加的图片">清空</span>
         </div>
         <div id="patchTabs" class="patch-tabs" hidden></div>
-        <textarea id="patchInput" rows="4" spellcheck="false" aria-label="补镜提示词或大模型JSON" placeholder="粘贴大模型给出的补几秒 JSON 或提示词（支持 @文件名 / @CH05 / @舒影 / @图1）… 也可直接把参考图拖进来"></textarea>
+        <textarea id="patchInput" rows="4" spellcheck="false" aria-label="补镜提示词或大模型JSON" placeholder="粘贴大模型给出的补几秒 JSON 或提示词（支持 @文件名 / @CH05 / @林夏 / @图1）… 也可直接把参考图拖进来"></textarea>
         <div class="patch-meta-row">
           <input id="patchName" type="text" aria-label="补镜名称" placeholder="补镜名称，如 S05_补4s">
           <select id="patchDuration" aria-label="补镜时长">
@@ -231,7 +231,7 @@
         <div class="preset-checks">
           <label class="preset-check" title="开启后跳过 0 积分校验且不改你选的模型/分辨率，仅自动上传素材、设置时长并把 @ 转为真实素材图引用，绝不自动点击生成">
             <input type="checkbox" id="patchAllowPaid" checked>
-            <span>小号积分模式（跳过0积分校验，仅填入不自动提交）</span>
+            <span>付费积分仅填模式（跳过0积分校验，仅填入不自动提交）</span>
           </label>
           <label id="patchKeepRefsWrap" class="preset-check" hidden title="当前未选新参考图时，保留即梦输入区里已有的参考图并继续绑定 @图1/@文件名">
             <input type="checkbox" id="patchKeepRefs" checked>

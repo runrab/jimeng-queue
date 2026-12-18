@@ -58,12 +58,12 @@ function buildWorkerHarness({hasDownloadsApi=true,behavior}={}){
           return
         }
         if(mode==='instant'){
-          dlStore.set(id,{id,state:'complete',filename:'/Users/test/Downloads/'+opts.filename,fileSize:1234567,bytesReceived:1234567,totalBytes:1234567})
+          dlStore.set(id,{id,state:'complete',filename:'/mock/Downloads/'+opts.filename,fileSize:1234567,bytesReceived:1234567,totalBytes:1234567})
           cb(id)
           return
         }
         if(mode==='async_ok'){
-          dlStore.set(id,{id,state:'in_progress',filename:'/Users/test/Downloads/'+opts.filename,fileSize:-1,bytesReceived:500000,totalBytes:2000000})
+          dlStore.set(id,{id,state:'in_progress',filename:'/mock/Downloads/'+opts.filename,fileSize:-1,bytesReceived:500000,totalBytes:2000000})
           cb(id)
           setTimeout(()=>{
             const it=dlStore.get(id)
@@ -74,13 +74,13 @@ function buildWorkerHarness({hasDownloadsApi=true,behavior}={}){
           return
         }
         if(mode==='async_fail'){
-          dlStore.set(id,{id,state:'in_progress',filename:'/Users/test/Downloads/'+opts.filename,fileSize:-1,bytesReceived:100,totalBytes:2000000})
+          dlStore.set(id,{id,state:'in_progress',filename:'/mock/Downloads/'+opts.filename,fileSize:-1,bytesReceived:100,totalBytes:2000000})
           cb(id)
           setTimeout(()=>emitChanged(id,'interrupted','NETWORK_FAILED'),15)
           return
         }
         if(mode==='slow_then_complete'){
-          dlStore.set(id,{id,state:'in_progress',filename:'/Users/test/Downloads/'+opts.filename,fileSize:-1,bytesReceived:100000,totalBytes:2000000})
+          dlStore.set(id,{id,state:'in_progress',filename:'/mock/Downloads/'+opts.filename,fileSize:-1,bytesReceived:100000,totalBytes:2000000})
           cb(id)
           return
         }
@@ -133,14 +133,14 @@ const worker=buildWorkerHarness({
 // 1st download: completes immediately before onChanged (race-condition guard)
 const w1=await worker.send({op:'download-media',url:'https://v3-dreamnia.jimeng.com/v1.mp4',filename:'镜队/EP01/S01.mp4',fallbackFilename:'jingdui/S01.mp4'})
 assert.equal(w1.value.state,'complete')
-assert.equal(w1.value.filename,'/Users/test/Downloads/镜队/EP01/S01.mp4')
+assert.equal(w1.value.filename,'/mock/Downloads/镜队/EP01/S01.mp4')
 assert.equal(worker.dlCalls[0].saveAs,false)
 assert.equal(worker.dlCalls[0].conflictAction,'uniquify')
 
 // 2nd download: completes asynchronously via onChanged — proves ZERO 2nd-download failure!
 const w2=await worker.send({op:'download-media',url:'https://v3-dreamnia.jimeng.com/v2.mp4',filename:'镜队/EP01/S02.mp4',fallbackFilename:'jingdui/S02.mp4'})
 assert.equal(w2.value.state,'complete')
-assert.equal(w2.value.filename,'/Users/test/Downloads/镜队/EP01/S02.mp4')
+assert.equal(w2.value.filename,'/mock/Downloads/镜队/EP01/S02.mp4')
 assert.equal(w2.value.fileSize,2000000)
 
 // 3rd download: stays in_progress beyond waitMs, then completes cleanly via download-status poll
@@ -568,7 +568,7 @@ assert.equal(stNonFatal.jobs[1].downloadStatus,'done')
 // Manual retry of S08 via window.jingdui.downloadShot('S08') succeeds cleanly!
 const retryS08=await windowObj.jingdui.downloadShot('S08')
 assert.equal(retryS08.ok,true)
-assert.equal(retryS08.filename,'/Users/test/Downloads/镜队/EP_NonFatal/S08.mp4')
+assert.equal(retryS08.filename,'/mock/Downloads/镜队/EP_NonFatal/S08.mp4')
 const auditFinal=await windowObj.jingdui.audit({shot:'S08',limit:5})
 assert.equal(auditFinal.generations[0].downloadStatus,'done')
 console.log('PASS: DOM fallback, non-fatal queue resilience on download failure, and manual downloadShot() retry all verified!')
@@ -770,19 +770,19 @@ liveComposerResources=[]
 uploadedRefCount=0
 const realStylePrompt=
   '【视频 5】\n\n'+
-  '参考图绑定：@01_ENV07-京北中央剧院后台明亮化妆间空镜.png（主场景）；'+
-  '@02_CH01C-舒影-素白高领长袖芭蕾练功服-四视图（无后缀也匹配）；'+
+  '参考图绑定：@01_ENV07-剧场后台化妆间空镜.png（主场景）；'+
+  '@02_CH01C-林夏-白衣舞台装-四视图（无后缀也匹配）；'+
   '@CH05（角色编号短写）；@图1 与 @图片3 互动，忽略邮箱 test@studio.com 和 @不存在角色。\n\n'+
-  '场景描述：冬日晴朗白昼的京北中央剧院后台明亮化妆间，通透明净毫无压抑感，5600K自然窗光洒满空间。'
+  '场景描述：冬日晴朗白昼的剧场后台化妆间，通透明净毫无压抑感，5600K自然窗光洒满空间。'
 
 await windowObj.jingdui.loadShots([
   {
     name:'S12',
     prompt:realStylePrompt,
     images:[
-      {name:'01_ENV07-京北中央剧院后台明亮化妆间空镜.png',base64:btoa('env07')},
-      {name:'02_CH01C-舒影-素白高领长袖芭蕾练功服-四视图.png',base64:btoa('ch01c')},
-      {name:'03_CH05-沈今禾-飒爽造型师闺蜜-四视图.png',base64:btoa('ch05')}
+      {name:'01_ENV07-剧场后台化妆间空镜.png',base64:btoa('env07')},
+      {name:'02_CH01C-林夏-白衣舞台装-四视图.png',base64:btoa('ch01c')},
+      {name:'03_CH05-陈默-造型师好友-四视图.png',base64:btoa('ch05')}
     ]
   }
 ],'EP_Mentions')
@@ -818,15 +818,15 @@ await windowObj.jingdui.setPreset({autoBindMentions:false})
 await windowObj.jingdui.loadShots([
   {
     name:'S13',
-    prompt:'关闭实图绑定测试：@01_ENV07-京北中央剧院后台明亮化妆间空镜.png 保留原文本',
-    images:[{name:'01_ENV07-京北中央剧院后台明亮化妆间空镜.png',base64:btoa('env07b')}]
+    prompt:'关闭实图绑定测试：@01_ENV07-剧场后台化妆间空镜.png 保留原文本',
+    images:[{name:'01_ENV07-剧场后台化妆间空镜.png',base64:btoa('env07b')}]
   }
 ],'EP_MentionsOff')
 const fillOff=await windowObj.jingdui.fill()
 assert.equal(fillOff.ok,true)
 assert.ok(clearContentCalls>=1,'Pre-upload cleanup must clear any stale Tiptap mention chips cleanly')
 assert.equal(setContentCalls,0,'When autoBindMentions=false, must NOT invoke Tiptap mention binding setContent')
-assert.ok(tiptapText.includes('@01_ENV07-京北中央剧院后台明亮化妆间空镜.png'))
+assert.ok(tiptapText.includes('@01_ENV07-剧场后台化妆间空镜.png'))
 submitBtn.click=prevSubmitClick3
 console.log('PASS: @文件名.png / @文件名 / @CH05 / @图1 / @图片3 auto-bind to real Tiptap referenceMentionTag UUIDs, preserve emails & paragraphs, pass poll/download, and respect toggle!')
 
@@ -891,19 +891,19 @@ function makeVirtualDir(name,initialEntries={}){
 // 1. Subpath routing checks across project root, episodes/, EP001/, videos/, CJK names, image vs video
 const resolveSub=vm.runInContext('resolveProjectSaveSubpath',worker.workerCtx)
 const extractEp=vm.runInContext('extractEpisodeCode',worker.workerCtx)
-assert.equal(extractEp('EP001-S01','偏爱藏进深夜'),'EP001')
-assert.equal(extractEp('S05','网恋EP002提交包'),'EP002')
+assert.equal(extractEp('EP001-S01','示例剧集'),'EP001')
+assert.equal(extractEp('S05','示例EP002提交包'),'EP002')
 assert.equal(extractEp('DEEP01','test'),null)
-assert.deepEqual(Array.from(resolveSub('网恋掉马后',true,'EP001-S01','偏爱藏进深夜','video')),['episodes','EP001','videos'])
-assert.deepEqual(Array.from(resolveSub('网恋掉马后',true,'EP001-S01','偏爱藏进深夜','image')),['episodes','EP001','images'])
-assert.deepEqual(Array.from(resolveSub('episodes',false,'EP003-S02','偏爱藏进深夜','video')),['EP003','videos'])
+assert.deepEqual(Array.from(resolveSub('demo-drama',true,'EP001-S01','示例剧集','video')),['episodes','EP001','videos'])
+assert.deepEqual(Array.from(resolveSub('demo-drama',true,'EP001-S01','示例剧集','image')),['episodes','EP001','images'])
+assert.deepEqual(Array.from(resolveSub('episodes',false,'EP003-S02','示例剧集','video')),['EP003','videos'])
 assert.deepEqual(Array.from(resolveSub('EP001',false,'S01','EP001','video')),['videos'])
 assert.deepEqual(Array.from(resolveSub('videos',false,'EP001-S01','EP001','video')),[])
 
 // 2. Direct write to virtual project directory with _v002 non-overwrite + graceful fallback!
-const projRoot=makeVirtualDir('网恋掉马后',{episodes:makeVirtualDir('episodes')})
+const projRoot=makeVirtualDir('demo-drama',{episodes:makeVirtualDir('episodes')})
 let fetchFailHttp=false
-let activeSaveRec={dir:projRoot,id:'save-proj-1',name:'网恋掉马后',hasEpisodesDir:true,updatedAt:Date.now()}
+let activeSaveRec={dir:projRoot,id:'save-proj-1',name:'demo-drama',hasEpisodesDir:true,updatedAt:Date.now()}
 
 const projWorker=buildWorkerHarness({behavior:()=>'instant'})
 // Wire virtual save directory resolver + mock media fetch into projWorker context
@@ -931,24 +931,24 @@ projWorker.workerCtx.fetch=async(url,opts)=>{
 const canvasSenderUrl='https://jimeng.jianying.com/ai-tool/ai-canvas/7e3472c7-2a0c-4b44-abf7-b7e7d92d54d8'
 const stBound=await projWorker.send({op:'save-directory-status'},canvasSenderUrl)
 assert.equal(stBound.value.bound,true)
-assert.equal(stBound.value.name,'网恋掉马后')
+assert.equal(stBound.value.name,'demo-drama')
 assert.equal(stBound.value.permission,true)
 assert.equal(stBound.value.hasEpisodesDir,true)
 
-// First download writes straight to 网恋掉马后/episodes/EP001/videos/EP001-S01.mp4 — ZERO chrome.downloads calls!
+// First download writes straight to demo-drama/episodes/EP001/videos/EP001-S01.mp4 — ZERO chrome.downloads calls!
 const direct1=await projWorker.send({
   op:'download-media',
   url:'https://v9-artist.vlabvod.com/clean/ep001_s01.mp4',
-  filename:'镜队/偏爱藏进深夜/EP001-S01.mp4',
+  filename:'镜队/示例剧集/EP001-S01.mp4',
   fallbackFilename:'jingdui/EP001-S01.mp4',
   baseName:'EP001-S01.mp4',
   shot:'EP001-S01',
-  folderName:'偏爱藏进深夜',
+  folderName:'示例剧集',
   mediaType:'video'
 },canvasSenderUrl)
 assert.equal(direct1.value.ok,true)
 assert.equal(direct1.value.savedToProject,true)
-assert.equal(direct1.value.filename,'网恋掉马后/episodes/EP001/videos/EP001-S01.mp4')
+assert.equal(direct1.value.filename,'demo-drama/episodes/EP001/videos/EP001-S01.mp4')
 assert.equal(projWorker.dlCalls.length,0,'Direct project write must NOT invoke chrome.downloads')
 const ep001VideosDir=projRoot._dirs.get('episodes')._dirs.get('EP001')._dirs.get('videos')
 assert.ok(ep001VideosDir._files.has('EP001-S01.mp4'))
@@ -957,15 +957,15 @@ assert.ok(ep001VideosDir._files.has('EP001-S01.mp4'))
 const direct2=await projWorker.send({
   op:'download-media',
   url:'https://v3-dreamnia.jimeng.com/clean/ep001_s01_redo.mp4',
-  filename:'镜队/偏爱藏进深夜/EP001-S01.mp4',
+  filename:'镜队/示例剧集/EP001-S01.mp4',
   fallbackFilename:'jingdui/EP001-S01.mp4',
   baseName:'EP001-S01.mp4',
   shot:'EP001-S01',
-  folderName:'偏爱藏进深夜',
+  folderName:'示例剧集',
   mediaType:'video'
 },canvasSenderUrl)
 assert.equal(direct2.value.savedToProject,true)
-assert.equal(direct2.value.filename,'网恋掉马后/episodes/EP001/videos/EP001-S01_v002.mp4')
+assert.equal(direct2.value.filename,'demo-drama/episodes/EP001/videos/EP001-S01_v002.mp4')
 assert.ok(ep001VideosDir._files.has('EP001-S01.mp4'),'Original v1 file must stay intact!')
 assert.ok(ep001VideosDir._files.has('EP001-S01_v002.mp4'),'Second take must write as _v002!')
 assert.notEqual(
@@ -978,11 +978,11 @@ projRoot.setPermission('prompt')
 const permFallback=await projWorker.send({
   op:'download-media',
   url:'https://v9-artist.vlabvod.com/clean/ep001_s02.mp4',
-  filename:'镜队/偏爱藏进深夜/EP001-S02.mp4',
+  filename:'镜队/示例剧集/EP001-S02.mp4',
   fallbackFilename:'jingdui/EP001-S02.mp4',
   baseName:'EP001-S02.mp4',
   shot:'EP001-S02',
-  folderName:'偏爱藏进深夜',
+  folderName:'示例剧集',
   mediaType:'video'
 },canvasSenderUrl)
 assert.equal(permFallback.value.state,'complete')
@@ -996,11 +996,11 @@ fetchFailHttp=true
 const httpFallback=await projWorker.send({
   op:'download-media',
   url:'https://v9-artist.vlabvod.com/clean/ep001_s03.mp4',
-  filename:'镜队/偏爱藏进深夜/EP001-S03.mp4',
+  filename:'镜队/示例剧集/EP001-S03.mp4',
   fallbackFilename:'jingdui/EP001-S03.mp4',
   baseName:'EP001-S03.mp4',
   shot:'EP001-S03',
-  folderName:'偏爱藏进深夜',
+  folderName:'示例剧集',
   mediaType:'video'
 },canvasSenderUrl)
 assert.equal(httpFallback.value.state,'complete')

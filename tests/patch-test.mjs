@@ -20,11 +20,11 @@ const llmProseJson=`好的，这是帮你重写好的 4 秒补拍镜头，直接
   "duration": "4秒",
   "ratio": "9：16",
   "materials": [
-    "01_ENV07-京北中央剧院后台明亮化妆间空镜.png",
+    "01_ENV07-剧场后台化妆间空镜.png",
     "CH01C",
     "CH05"
   ],
-  "prompt": "参考图绑定：@01_ENV07-京北中央剧院后台明亮化妆间空镜.png（主场景）；@舒影（人物1）；@CH05（人物2）\\n【0-4秒】舒影微微抬头看向镜子，沈今禾端着温水走入画面轻声安抚。"
+  "prompt": "参考图绑定：@01_ENV07-剧场后台化妆间空镜.png（主场景）；@林夏（人物1）；@CH05（人物2）\\n【0-4秒】林夏微微抬头看向镜子，陈默端着温水走入画面轻声安抚。"
 }
 \`\`\`
 微调一下运镜就可以生成啦！`
@@ -37,25 +37,25 @@ assert.equal(pJson.patches[0].name,'S05_补4s')
 assert.equal(pJson.patches[0].duration,'4s')
 assert.equal(pJson.patches[0].ratio,'9:16')
 assert.deepEqual(Array.from(pJson.patches[0].materials),[
-  '01_ENV07-京北中央剧院后台明亮化妆间空镜.png',
+  '01_ENV07-剧场后台化妆间空镜.png',
   'CH01C',
   'CH05'
 ])
-assert.ok(pJson.patches[0].prompt.includes('@舒影'))
+assert.ok(pJson.patches[0].prompt.includes('@林夏'))
 
 // 1b. Structured Markdown / Key-Value multi-clip block (preserving 参考图绑定 line!)
 const llmMdMulti=`【补镜 S05_补4s】
 时长：4s
 比例：9:16
-素材：01_ENV07-京北中央剧院后台明亮化妆间空镜.png、02_CH01C-舒影-素白高领长袖芭蕾练功服-四视图.png
+素材：01_ENV07-剧场后台化妆间空镜.png、02_CH01C-林夏-白衣舞台装-四视图.png
 提示词：
-参考图绑定：@01_ENV07-京北中央剧院后台明亮化妆间空镜.png；@舒影
-【0-4秒】舒影低头系紧舞鞋丝带，随后缓慢抬眸。
+参考图绑定：@01_ENV07-剧场后台化妆间空镜.png；@林夏
+【0-4秒】林夏低头整理袖口饰带，随后缓慢抬眸。
 ---
 【补镜 S08_补5s】
 时长：5秒
 参考图：
-- 03_CH05-沈今禾-飒爽造型师闺蜜-四视图.png
+- 03_CH05-陈默-造型师好友-四视图.png
 提示词：
 【0-5秒】@CH05 笑着挥手示意，中景轻微跟拍。`
 
@@ -69,36 +69,36 @@ assert.equal(pMd.patches[0].ratio,'9:16')
 assert.ok(pMd.patches[0].prompt.startsWith('参考图绑定：@01_ENV07'))
 assert.equal(pMd.patches[1].name,'S08_补5s')
 assert.equal(pMd.patches[1].duration,'5s')
-assert.deepEqual(Array.from(pMd.patches[1].materials),['03_CH05-沈今禾-飒爽造型师闺蜜-四视图.png'])
+assert.deepEqual(Array.from(pMd.patches[1].materials),['03_CH05-陈默-造型师好友-四视图.png'])
 
 // 1c. Raw prompt without headers (auto-infers duration from 【0-4秒】 and protects email!)
-const pRaw=unitCtx.parseLlmPatchInput('【0-4秒】@ENV07-京北中央剧院后台明亮化妆间空镜 内 @舒影 转身看向 @图1，忽略 test@studio.com')
+const pRaw=unitCtx.parseLlmPatchInput('【0-4秒】@ENV07-剧场后台化妆间空镜 内 @林夏 转身看向 @图1，忽略 test@studio.com')
 assert.equal(pRaw.ok,true)
 assert.equal(pRaw.patches[0].duration,'4s')
-assert.deepEqual(Array.from(pRaw.patches[0].mentionTokens),['ENV07-京北中央剧院后台明亮化妆间空镜','舒影'])
+assert.deepEqual(Array.from(pRaw.patches[0].mentionTokens),['ENV07-剧场后台化妆间空镜','林夏'])
 assert.deepEqual(Array.from(pRaw.patches[0].positionalMentions),['图1'])
 
 // 1d. Material pool matching: exact, stripped prefix, unique code, unique CJK name, AND ambiguity safety!
 const pool=[
-  {key:'lib:1',name:'01_ENV07-京北中央剧院后台明亮化妆间空镜.png',relPath:'场景/01_ENV07-京北中央剧院后台明亮化妆间空镜.png',source:'library'},
-  {key:'lib:2',name:'02_CH01C-舒影-素白高领长袖芭蕾练功服-四视图.png',relPath:'角色/02_CH01C-舒影-素白高领长袖芭蕾练功服-四视图.png',source:'library'},
-  {key:'lib:3',name:'03_CH05-沈今禾-飒爽造型师闺蜜-四视图.png',relPath:'角色/03_CH05-沈今禾-飒爽造型师闺蜜-四视图.png',source:'library'}
+  {key:'lib:1',name:'01_ENV07-剧场后台化妆间空镜.png',relPath:'场景/01_ENV07-剧场后台化妆间空镜.png',source:'library'},
+  {key:'lib:2',name:'02_CH01C-林夏-白衣舞台装-四视图.png',relPath:'角色/02_CH01C-林夏-白衣舞台装-四视图.png',source:'library'},
+  {key:'lib:3',name:'03_CH05-陈默-造型师好友-四视图.png',relPath:'角色/03_CH05-陈默-造型师好友-四视图.png',source:'library'}
 ]
 const m1=unitCtx.matchPatchMaterials(pRaw.patches[0],pool,[])
 assert.deepEqual(Array.from(m1.matched,x=>x.name),[
-  '01_ENV07-京北中央剧院后台明亮化妆间空镜.png',
-  '02_CH01C-舒影-素白高领长袖芭蕾练功服-四视图.png'
+  '01_ENV07-剧场后台化妆间空镜.png',
+  '02_CH01C-林夏-白衣舞台装-四视图.png'
 ])
 assert.equal(m1.missing.length,0,'Positional @图1 must NOT be flagged as missing!')
 
-// Ambiguity test: if 2 distinct 舒影 costumes exist in pool, bare @舒影 must NOT guess blindly!
+// Ambiguity test: if 2 distinct 林夏 costumes exist in pool, bare @林夏 must NOT guess blindly!
 const poolAmbig=[
   ...pool,
-  {key:'lib:4',name:'04_CH01A-舒影-红色晚礼服-四视图.png',relPath:'角色/04_CH01A-舒影-红色晚礼服-四视图.png',source:'library'}
+  {key:'lib:4',name:'04_CH01A-林夏-红裙造型-四视图.png',relPath:'角色/04_CH01A-林夏-红裙造型-四视图.png',source:'library'}
 ]
-const mAmbig=unitCtx.matchPatchMaterials(unitCtx.parseLlmPatchInput('特写 @舒影 和 @CH01C').patches[0],poolAmbig,[])
-assert.deepEqual(Array.from(mAmbig.matched,x=>x.name),['02_CH01C-舒影-素白高领长袖芭蕾练功服-四视图.png'])
-assert.deepEqual(Array.from(mAmbig.missing),['舒影'],'Ambiguous CJK name must be reported as missing instead of guessing wrong costume!')
+const mAmbig=unitCtx.matchPatchMaterials(unitCtx.parseLlmPatchInput('特写 @林夏 和 @CH01C').patches[0],poolAmbig,[])
+assert.deepEqual(Array.from(mAmbig.matched,x=>x.name),['02_CH01C-林夏-白衣舞台装-四视图.png'])
+assert.deepEqual(Array.from(mAmbig.missing),['林夏'],'Ambiguous CJK name must be reported as missing instead of guessing wrong costume!')
 
 // 1e. scanAssetLibrary skips backup / 旧版 / hidden folders
 const fakeDir=(name,entries)=>({
@@ -110,13 +110,13 @@ const fakeFile=(name,content='img')=>({
   async getFile(){return {name,size:content.length,lastModified:100,type:'image/png'}}
 })
 const libScan=await unitCtx.scanAssetLibrary(fakeDir('EP01素材',[
-  fakeDir('角色',[fakeFile('02_CH01C-舒影.png'),fakeFile('notes.txt')]),
-  fakeDir('旧版',[fakeFile('02_CH01C-舒影-旧.png')]),
+  fakeDir('角色',[fakeFile('02_CH01C-林夏.png'),fakeFile('notes.txt')]),
+  fakeDir('旧版',[fakeFile('02_CH01C-林夏-旧.png')]),
   fakeDir('.hidden',[fakeFile('secret.png')]),
   fakeFile('01_ENV07-化妆间.png')
 ]))
 assert.equal(libScan.name,'EP01素材')
-assert.deepEqual(Array.from(libScan.assets,a=>a.relPath),['01_ENV07-化妆间.png','角色/02_CH01C-舒影.png'])
+assert.deepEqual(Array.from(libScan.assets,a=>a.relPath),['01_ENV07-化妆间.png','角色/02_CH01C-林夏.png'])
 console.log('PASS: LLM patch parser (JSON/Markdown/multi-clip/raw), smart material matcher, ambiguity guard, and recursive asset library scanner!')
 
 // =============================================================================
@@ -124,10 +124,10 @@ console.log('PASS: LLM patch parser (JSON/Markdown/multi-clip/raw), smart materi
 // Verifies:
 // - Normal fill() is STILL blocked on paid account (0-credit safety preserved!)
 // - Quick-Patch / fillPatch() uploads matched library assets, adjusts duration 10s->4s,
-//   preserves paid model (Seedance 2.0) & 1080P, converts @文件名/@舒影/@CH05 to real
+//   preserves paid model (Seedance 2.0) & 1080P, converts @文件名/@林夏/@CH05 to real
 //   Tiptap referenceMentionTag UUIDs, and NEVER clicks Generate!
 // - submit() STILL hard-blocks on paid 55-credit page even when allowPaidFill=true!
-// - Prompt-only patch with keepExistingRefs=true keeps live images and binds @图1 & @舒影!
+// - Prompt-only patch with keepExistingRefs=true keeps live images and binds @图1 & @林夏!
 // =============================================================================
 const html=read('queue.html')
 function makeEl(id=''){
@@ -355,9 +355,9 @@ const windowObj={document:documentObj}
 
 // Fake library file store served by worker.js message mocks
 const fakeLibFiles={
-  '场景/01_ENV07-京北中央剧院后台明亮化妆间空镜.png':'ENV07_PNG_DATA',
-  '角色/02_CH01C-舒影-素白高领长袖芭蕾练功服-四视图.png':'CH01C_PNG_DATA',
-  '角色/03_CH05-沈今禾-飒爽造型师闺蜜-四视图.png':'CH05_PNG_DATA'
+  '场景/01_ENV07-剧场后台化妆间空镜.png':'ENV07_PNG_DATA',
+  '角色/02_CH01C-林夏-白衣舞台装-四视图.png':'CH01C_PNG_DATA',
+  '角色/03_CH05-陈默-造型师好友-四视图.png':'CH05_PNG_DATA'
 }
 
 let virtualNow=new Date('2026-12-15T19:30:00.000+08:00').getTime()
@@ -441,7 +441,7 @@ for(let i=0;i<6;i++) await new Promise(r=>setImmediate(r))
 const libInfo=await windowObj.jingdui.listAssetLibrary()
 assert.equal(libInfo.libraryName,'EP01_素材库')
 assert.equal(libInfo.libraryCount,3)
-assert.ok(libInfo.names.includes('02_CH01C-舒影-素白高领长袖芭蕾练功服-四视图.png'))
+assert.ok(libInfo.names.includes('02_CH01C-林夏-白衣舞台装-四视图.png'))
 
 // Test 1: Normal fill() STILL blocks on 55-credit paid account (zero-credit safety preserved!)
 await windowObj.jingdui.loadShots([
@@ -462,7 +462,7 @@ assert.equal(patchRes.ok,true)
 assert.equal(patchRes.shot,'S05_补4s')
 assert.equal(patchRes.paidFill,true)
 assert.equal(patchRes.filesCount,3,'Must auto-resolve and upload all 3 assets from bound 素材库!')
-assert.equal(patchRes.mentionsBound,3,'Must convert @01_ENV07...png, @舒影, and @CH05 into 3 real Tiptap referenceMentionTag nodes!')
+assert.equal(patchRes.mentionsBound,3,'Must convert @01_ENV07...png, @林夏, and @CH05 into 3 real Tiptap referenceMentionTag nodes!')
 assert.equal(patchRes.duration,'4s')
 assert.equal(curDuration,'4s','Must adjust duration from 10s to 4s!')
 assert.equal(curModel,'即梦 Seedance 2.0','Paid-fill MUST NOT alter user chosen paid model!')
@@ -477,16 +477,16 @@ const subRes=await windowObj.jingdui.submit()
 assert.equal(subRes.ok,false,'submit() MUST NEVER bypass 0-credit guard even when allowPaidFill=true!')
 assert.equal(submitClicks,0,'Generate button must NEVER be clicked on paid 55-credit page!')
 
-// Test 4: Prompt-only patch with keepExistingRefs=true preserves uploaded images & binds @图1 + @舒影!
+// Test 4: Prompt-only patch with keepExistingRefs=true preserves uploaded images & binds @图1 + @林夏!
 const prevResIds=liveResources.map(r=>r.id)
 const promptOnlyRes=await windowObj.jingdui.fillPatch({
   name:'S05_微调',
-  prompt:'保留原图微调：@图1 镜头推进，@舒影 表情更柔和。',
+  prompt:'保留原图微调：@图1 镜头推进，@林夏 表情更柔和。',
   keepExistingRefs:true
 })
 assert.equal(promptOnlyRes.ok,true)
 assert.equal(promptOnlyRes.filesCount,0)
-assert.equal(promptOnlyRes.mentionsBound,2,'Prompt-only patch must bind @图1 and @舒影 against existing refs on Jimeng!')
+assert.equal(promptOnlyRes.mentionsBound,2,'Prompt-only patch must bind @图1 and @林夏 against existing refs on Jimeng!')
 assert.deepEqual(liveResources.map(r=>r.id),prevResIds,'Existing uploaded images must NOT be wiped when keepExistingRefs=true!')
 assert.equal(submitClicks,0)
 
@@ -523,7 +523,7 @@ assert.equal(fillInserted.ok,true,'Clicking main 一键填写 on an inserted res
 assert.equal(curModel,'即梦 Seedance 2.0','Inserted fill must NOT alter chosen paid model')
 assert.equal(curRatioRes,'9:16 1080P','Inserted fill must NOT downgrade 1080P')
 assert.equal(liveResources.length,1)
-assert.equal(liveResources[0].file.name,'03_CH05-沈今禾-飒爽造型师闺蜜-四视图.png')
+assert.equal(liveResources[0].file.name,'03_CH05-陈默-造型师好友-四视图.png')
 const insBoundIds=Array.from(lastTiptapDoc.content.flatMap(p=>p.content||[]).filter(n=>n.type==='referenceMentionTag'),n=>n.attrs.id)
 assert.deepEqual(insBoundIds,[liveResources[0].id],'@CH05 in inserted shot must bind to exact uploaded UUID!')
 assert.equal(submitClicks,0,'Must NEVER auto-submit!')
@@ -532,8 +532,8 @@ assert.equal(submitClicks,0,'Must NEVER auto-submit!')
 const insUpdate=await windowObj.jingdui.insertShot({
   name:'S08_补5s',
   duration:'4s',
-  prompt:'更新后的补拍：@舒影 微微点头',
-  materials:['02_CH01C-舒影-素白高领长袖芭蕾练功服-四视图.png']
+  prompt:'更新后的补拍：@林夏 微微点头',
+  materials:['02_CH01C-林夏-白衣舞台装-四视图.png']
 })
 assert.equal(insUpdate.ok,true)
 assert.equal(insUpdate.status.jobs.filter(j=>j.name==='S08_补5s').length,1,'Re-inserting same name must replace in place, not duplicate!')

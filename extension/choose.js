@@ -130,7 +130,7 @@ document.addEventListener('keydown',e=>{
   }else{
     setStatus(
       mode==='library'?'尚未绑定素材库，点击下方按钮选择文件夹。':
-      mode==='savedir'?'尚未绑定项目目录，请选择项目文件夹（如 projects/网恋掉马后 或 episodes/EP001/videos）。':
+      mode==='savedir'?'尚未绑定项目目录，请选择项目文件夹（如 projects/demo-drama 或 episodes/EP001/videos）。':
       '尚未记录目录，点击下方按钮选择分集或单镜文件夹。',
       'normal'
     )

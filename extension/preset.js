@@ -10,7 +10,7 @@ const DEFAULT_PRESET={
   autoZeroFix:true,        // 提交前自动勾选「0积分畅用」并将非免积分搭配切换为 0 积分搭配
   autoDownload:true,       // 生成完成后自动通过扩展后台 downloads API 下载无水印原片（可随时开关）
   autoBindMentions:true,   // 填写提示词时将 @文件名 / @图片1 自动转为即梦真实 @素材图 引用标签
-  allowPaidFill:false,     // 小号积分模式：允许「一键填写」跳过 0 积分校验（一键提交与自动队列仍受 0 积分保护）
+  allowPaidFill:false,     // 积分仅填模式：允许「一键填写」跳过 0 积分校验（一键提交与自动队列仍受 0 积分保护）
   mediaType:'video',       // 'video' (视频) | 'image' (图片)
   freeModel:'auto_free',   // 'auto_free' | 'fast' | 'mini' | 'keep'
   refMode:'auto',          // 'auto' | 'first_last' | 'omni' | 'keep'
@@ -44,7 +44,7 @@ function normalizePreset(raw={}){
 function summarizePreset(p){
   const norm=normalizePreset(p)
   const parts=[
-    norm.allowPaidFill?'小号仅填✓':(norm.autoZeroFix?'0积分自动✓':'0积分仅校验'),
+    norm.allowPaidFill?'积分仅填✓':(norm.autoZeroFix?'0积分自动✓':'0积分仅校验'),
     norm.mediaType==='image'?'图片':'视频'
   ]
   if(norm.autoBindMentions) parts.push('@实图✓')
@@ -987,7 +987,7 @@ function buildAssetAliasKeys(fileName){
     }
   }
   const cjkNames=[]
-  // e.g. 02_CH01C-舒影-素白高领长袖芭蕾练功服-四视图 -> segment "舒影"
+  // e.g. 02_CH01C-林夏-白衣舞台装-四视图 -> segment "林夏"
   const afterCode=codeMatch?stem.slice(codeMatch[0].length).replace(/^[-_\s]+/,''):strippedStem
   const firstSeg=afterCode.split(/[-_\s]+/)[0]||''
   if(/^[\u4e00-\u9fa5]{2,8}$/.test(firstSeg)) cjkNames.push(firstSeg.toLowerCase())
@@ -1062,7 +1062,7 @@ function matchPatchMaterials(patch,poolEntries=[],manualFiles=[]){
       hit=candidates.find(c=>c.aliases.codes.includes(qStem))
       if(hit) return hit
     }
-    // Tier 5: unique CJK character/entity segment match (e.g. 舒影, 沈今禾)
+    // Tier 5: unique CJK character/entity segment match (e.g. 林夏, 陈默)
     if(cjkFiles.get(qStem)?.size===1){
       hit=candidates.find(c=>c.aliases.cjkNames.includes(qStem))
       if(hit) return hit
