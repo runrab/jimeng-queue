@@ -1,0 +1,48 @@
+name: Bug 反馈 / Bug Report
+description: 反馈插件异常、即梦页面适配失效或下载/队列问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先确认已在 `chrome://extensions` 中重新加载最新版本，并尽量附带审计日志或 `window.jingdui.diagnose()` 输出（注意脱敏私人提示词）。
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: 发生页面
+      options:
+        - 标准生成页 (/ai-tool/generate)
+        - 无限画布页 (/ai-tool/ai-canvas/...)
+        - 目录授权弹窗 / 后台下载
+        - Agent Bridge (window.jingdui)
+        - 其他
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 插件与浏览器版本
+      placeholder: 例如：jimeng-queue v2.3.1 / Chrome 135 / macOS
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述与复现步骤
+      placeholder: |
+        1. 进行了什么操作
+        2. 预期行为是什么
+        3. 实际发生了什么
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 诊断信息 / 控制台报错（可选）
+      description: 可在页面 DevTools 控制台执行 `await window.jingdui.diagnose()` 或粘贴相关报错（请先去除隐私内容）
+      render: json

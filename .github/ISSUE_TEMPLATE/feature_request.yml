@@ -1,0 +1,26 @@
+name: 功能建议 / Feature Request
+description: 提出新功能、工作流优化或即梦新特性适配建议
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景 / 痛点
+      placeholder: 描述你在使用即梦批量生成或画布编排时遇到的问题
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案
+      placeholder: 描述你希望插件新增的能力、交互方式或 Agent API
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充参考（可选）
+      placeholder: 截图、目录命名样例或兼容需求

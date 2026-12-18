@@ -1,3 +1,18 @@
+# OS & editor junk
 .DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Build & packaging outputs
 dist/
+*.crx
+*.pem
+
+# Dependencies & runtime caches
 node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
